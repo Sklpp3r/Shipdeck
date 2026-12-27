@@ -1,0 +1,306 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Btn, IconBtn, Icon, Label, Heading, Note, Field, Labeled, Check, Rule, Modal, MenuPanel, MenuRow, Card } from "theme.slint";
+import { St, ProjectItem, GroupItem } from "studio-state.slint";
+
+component ProjectCard inherits Rectangle {
+    in property <ProjectItem> project;
+    width: 262px;
+    height: 178px;
+    background: Theme.panel;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: touch.has-hover ? Theme.accent : Theme.frame;
+    accessible-role: button;
+    accessible-label: root.project.name;
+    accessible-action-default => { St.open-project(root.project.id); }
+    VerticalLayout {
+        padding: 8px;
+        spacing: 9px;
+        Rectangle {
+            height: 118px;
+            background: Theme.window;
+            border-radius: 5px;
+            clip: true;
+            if root.project.thumb.width > 0: Image { source: root.project.thumb; width: 100%; height: 100%; image-fit: cover; }
+            if root.project.thumb.width == 0: Icon { source: @image-url("icons/image.svg"); tint: Theme.edge; width: 26px; height: 26px; }
+            touch := TouchArea { mouse-cursor: pointer; clicked => { St.open-project(root.project.id); } }
+        }
+        HorizontalLayout {
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 2px;
+                alignment: start;
+                Text { text: root.project.name; color: Theme.text; font-size: 13px; font-weight: 600; overflow: elide; }
+                Text { text: root.project.bundle ? @tr("Bundle, {}", root.project.when) : root.project.when; color: Theme.faint; font-size: 11px; overflow: elide; }
+            }
+            IconBtn { icon: @image-url("icons/more.svg"); clicked => { more.show(); } }
+        }
+    }
+    more := PopupWindow {
+        x: 64px; y: 164px; width: 190px; height: 5 * 29px + 10px;
+        MenuPanel {
+            MenuRow { text: @tr("Edit"); clicked => { St.open-project(root.project.id); } }
+            MenuRow { text: @tr("Preview"); clicked => { St.preview-project(root.project.id); } }
+            MenuRow { text: @tr("Duplicate"); clicked => { St.duplicate-project(root.project.id); } }
+            MenuRow { text: @tr("Save a backup..."); clicked => { St.backup-project(root.project.id); } }
+            MenuRow { text: @tr("Delete"); danger: true; clicked => { St.ask-delete(root.project.id, root.project.name); } }
+        }
+    }
+}
+
+export component ProjectsView inherits ScrollView {
+    VerticalLayout {
+        alignment: start;
+        padding: 28px;
+        spacing: 20px;
+        HorizontalLayout {
+            height: 32px;
+            spacing: 8px;
+            Text { text: @tr("Projects"); color: Theme.text; font-size: 21px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; }
+            Btn { text: @tr("Open a backup..."); icon: @image-url("icons/folder.svg"); clicked => { St.open-backup(); } }
+            Btn { primary: true; text: @tr("New project"); icon: @image-url("icons/plus.svg"); clicked => { St.new-project(); } }
+        }
+        if St.projects.length == 0: Text { text: @tr("Projects are saved on this computer as you work."); color: Theme.soft; font-size: 13px; }
+        FlexboxLayout {
+            spacing: 20px;
+            for project in St.projects: ProjectCard { project: project; }
+        }
+    }
+}
+
+export component StartView inherits ScrollView {
+    HorizontalLayout {
+        alignment: center;
+        VerticalLayout {
+            width: min(760px, root.width - 48px);
+            alignment: start;
+            padding-top: 34px;
+            padding-bottom: 34px;
+            spacing: 22px;
+            VerticalLayout {
+                spacing: 6px;
+                Text { text: @tr("Start with your art and your title"); color: Theme.text; font-size: 24px; font-weight: 700; }
+                Text { text: @tr("Every Steam image is laid out from the same layers. Nothing is uploaded anywhere."); color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+            }
+            Rectangle {
+                height: 190px;
+                background: drop.has-hover ? Theme.raised : Theme.panel;
+                border-radius: 10px;
+                border-width: 1px;
+                border-color: drop.has-hover ? Theme.accent : Theme.edge;
+                drop := TouchArea { mouse-cursor: pointer; clicked => { St.add-layers(); } }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 9px;
+                    HorizontalLayout { alignment: center; Icon { source: @image-url("icons/image.svg"); tint: Theme.accent; width: 30px; height: 30px; } }
+                    Text { text: @tr("Drop files here or click to choose"); color: Theme.text; font-size: 15px; font-weight: 600; horizontal-alignment: center; }
+                    Text { text: @tr("Art without text, a transparent PNG title, or several layers that line up"); color: Theme.soft; font-size: 12px; horizontal-alignment: center; }
+                }
+            }
+            Card {
+                title: @tr("Already on Steam?");
+                foldable: false;
+                HorizontalLayout {
+                    spacing: 8px;
+                    link := Field { placeholder: "https://store.steampowered.com/app/..."; accepted(t) => { St.import-link(t); } }
+                    Btn { text: @tr("Import from Steam"); icon: @image-url("icons/link.svg"); clicked => { St.import-link(link.text); } }
+                }
+                Note { text: @tr("Brings in the name, tags, price, description and the images that are live now."); }
+            }
+            Card {
+                title: @tr("Other ways to start");
+                foldable: false;
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    Btn { text: @tr("Import finished capsules..."); tip: @tr("Each file goes to the image with the same size"); icon: @image-url("icons/upload.svg"); clicked => { St.import-ready(); } }
+                    Btn { text: @tr("Open a backup..."); icon: @image-url("icons/folder.svg"); clicked => { St.open-backup(); } }
+                    Btn { text: @tr("Go straight to the preview"); clicked => { St.go(4); } }
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    height: 30px;
+                    Label { text: @tr("Bundle of games:"); }
+                    for n in 5: Btn { width: 36px; text: n + 2; primary: St.games == n + 2; clicked => { St.set-games(n + 2); St.go(2); } }
+                }
+            }
+        }
+    }
+}
+
+component DownloadGroup inherits Card {
+    in property <GroupItem> group;
+    title: group.title;
+    foldable: false;
+    VerticalLayout {
+        for card[i] in group.cards: Rectangle {
+            property <bool> usable: card.state > 1 || (card.state == 1 && St.include-live);
+            property <bool> wrong: usable && card.warning != "";
+            height: 64px;
+            if i > 0: Rectangle { y: 0px; height: 1px; background: Theme.line; }
+            HorizontalLayout {
+                padding-top: 9px;
+                padding-bottom: 8px;
+                spacing: 16px;
+                Rectangle {
+                    width: 92px;
+                    background: Theme.window;
+                    border-radius: 4px;
+                    border-width: card.state == 0 ? 1px : 0px;
+                    border-color: Theme.edge;
+                    clip: true;
+                    if card.state > 0: Image { source: card.image; width: 100%; height: 100%; image-fit: contain; opacity: usable ? 1 : 0.45; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 2px;
+                    width: 220px;
+                    Text { text: card.name; color: usable ? Theme.text : Theme.soft; font-size: 14px; font-weight: 600; overflow: elide; }
+                    Text { text: card.place; color: Theme.faint; font-size: 12px; overflow: elide; }
+                }
+                HorizontalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 7px;
+                    if wrong: VerticalLayout { alignment: center; Icon { source: @image-url("icons/warn.svg"); tint: Theme.bad; } }
+                    Text {
+                        text: wrong ? card.warning : usable ? @tr("Ready") : card.state == 1 ? @tr("Only the live image, left out") : @tr("Empty, left out");
+                        color: wrong ? Theme.bad : usable ? Theme.good : card.state == 1 ? Theme.warn : Theme.faint;
+                        font-size: 13px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1;
+                    }
+                }
+                Text { text: card.size; color: Theme.soft; font-size: 12px; font-family: Theme.mono; vertical-alignment: center; }
+                VerticalLayout { alignment: center; width: 78px; Btn { height: 34px; primary: wrong; text: wrong ? @tr("Fix") : card.state == 0 ? @tr("Add") : @tr("Edit"); clicked => { St.open-slot(card.key); } } }
+                VerticalLayout { alignment: center; Btn { height: 34px; enabled: usable; text: "PNG"; clicked => { St.save-png(card.key); } } }
+            }
+        }
+    }
+}
+
+export component DownloadView inherits ScrollView {
+    HorizontalLayout {
+        alignment: center;
+        VerticalLayout {
+            width: min(1000px, root.width - 48px);
+            alignment: start;
+            padding-top: 26px;
+            padding-bottom: 32px;
+            spacing: 14px;
+            HorizontalLayout {
+                padding-bottom: 6px;
+                spacing: 12px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 3px;
+                    Text { text: @tr("Download"); color: Theme.text; font-size: 22px; font-weight: 700; }
+                    Text { text: @tr("{} of {} images are ready, at the exact sizes Steam asks for.", St.ready-count, St.total-count); color: Theme.soft; font-size: 13px; }
+                    if St.problem-count > 0: Text { text: @tr("Images that need a look: {}", St.problem-count); color: Theme.bad; font-size: 13px; }
+                    if St.untitled > 0: Text { text: @tr("There is no title layer. Steam wants your game's title on {} of these images.", St.untitled); color: Theme.warn; font-size: 13px; }
+                }
+                VerticalLayout { alignment: center; Btn { height: 40px; primary: true; enabled: St.ready-count > 0; text: @tr("Download all {}", St.ready-count); icon: @image-url("icons/download.svg"); clicked => { St.save-zip(); } } }
+            }
+            if St.has-live: Card { foldable: false; Check { text: @tr("Include the images that are live on Steam now"); checked: St.include-live; toggled(on) => { St.set-include-live(on); } } }
+            for group in St.groups: DownloadGroup { group: group; }
+            Card {
+                title: @tr("Uploading to Steamworks");
+                Text { text: @tr("1.  Open your app in Steamworks and go to the graphical assets in the store page editor."); color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+                Text { text: @tr("2.  Upload the store and library images there. Every file name carries its size."); color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+                Text { text: @tr("3.  Publish the changes."); color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+                Text { text: @tr("Capsules must not contain review scores, award names or discount text."); color: Theme.warn; font-size: 13px; wrap: word-wrap; }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    padding-top: 4px;
+                    Btn { text: @tr("Valve's rules"); icon: @image-url("icons/link.svg"); clicked => { St.open-rules(); } }
+                    Btn { text: @tr("Valve's templates"); icon: @image-url("icons/link.svg"); clicked => { St.open-templates(); } }
+                    Btn { text: "Steamworks"; icon: @image-url("icons/link.svg"); clicked => { St.open-steamworks(); } }
+                }
+            }
+            Card {
+                title: @tr("Project backup");
+                HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout { alignment: center; horizontal-stretch: 1; Note { text: @tr("One file with every layer and setting, to keep or move to another computer."); } }
+                    Btn { text: @tr("Save a backup..."); clicked => { St.save-backup(); } }
+                }
+            }
+        }
+    }
+}
+
+component KeyRow inherits HorizontalLayout {
+    in property <string> keys;
+    in property <string> what;
+    height: 24px;
+    spacing: 12px;
+    Text { width: 190px; text: root.keys; color: Theme.text; font-size: 12px; font-family: Theme.mono; vertical-alignment: center; }
+    Text { text: root.what; color: Theme.soft; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+}
+
+export component Dialogs inherits Rectangle {
+    if St.dialog == 1: Modal {
+        title: @tr("Custom size");
+        closed => { St.dialog = 0; }
+        Note { text: @tr("For anything outside Steam: a banner, a thumbnail, a press kit image."); }
+        HorizontalLayout {
+            spacing: 10px;
+            Labeled { label: @tr("Width"); w := Field { mono: true; placeholder: "1280"; init => { self.focus(); } } }
+            Labeled { label: @tr("Height"); h := Field { mono: true; placeholder: "720"; accepted => { St.add-custom(w.text, h.text, n.text); } } }
+        }
+        Labeled { label: @tr("Name (optional)"); n := Field { placeholder: "YouTube"; accepted => { St.add-custom(w.text, h.text, n.text); } } }
+        HorizontalLayout { alignment: end; Btn { primary: true; text: @tr("Add"); clicked => { St.add-custom(w.text, h.text, n.text); } } }
+    }
+    if St.dialog == 2: Modal {
+        title: @tr("Shortcuts");
+        dialog-width: 560px;
+        closed => { St.dialog = 0; }
+        VerticalLayout {
+            KeyRow { keys: @tr("Click"); what: @tr("Select a layer"); }
+            KeyRow { keys: @tr("Drag"); what: @tr("Move it"); }
+            KeyRow { keys: @tr("Ctrl + drag"); what: @tr("Move the selected layer even when it is covered"); }
+            KeyRow { keys: @tr("Alt while moving"); what: @tr("No snapping"); }
+            KeyRow { keys: @tr("Drag an edge or corner"); what: @tr("Resize"); }
+            KeyRow { keys: @tr("Shift while resizing"); what: @tr("Stretch without keeping the proportions"); }
+            KeyRow { keys: @tr("Alt while resizing"); what: @tr("Resize from the centre"); }
+            KeyRow { keys: @tr("Wheel"); what: @tr("Make the selected layer bigger or smaller"); }
+            KeyRow { keys: @tr("Shift + wheel"); what: @tr("Rotate the selected layer"); }
+            KeyRow { keys: @tr("Arrows"); what: @tr("Nudge, with Shift in bigger steps"); }
+            KeyRow { keys: @tr("Double click"); what: @tr("Open an image in the editor, or rename a layer"); }
+            KeyRow { keys: "Esc"; what: @tr("Cancel the drag"); }
+            KeyRow { keys: "Delete"; what: @tr("Delete the selected layer"); }
+            KeyRow { keys: "Ctrl + Z"; what: @tr("Undo"); }
+            KeyRow { keys: "Ctrl + Shift + Z"; what: @tr("Redo"); }
+        }
+    }
+    if St.dialog == 3: Modal {
+        title: @tr("Choose a tag");
+        dialog-width: 400px;
+        closed => { St.dialog = 0; }
+        Field { text <=> St.tag-filter; placeholder: @tr("Search Steam's tags"); init => { self.focus(); } edited(t) => { St.filter-tags(t); } }
+        ScrollView {
+            height: 330px;
+            VerticalLayout {
+                alignment: start;
+                for tag in St.found-tags: MenuRow { text: tag.name; clicked => { St.pick-tag(tag.id); } }
+                if St.found-tags.length == 0: Note { text: St.loading != "" ? St.loading : @tr("No tag matches."); }
+            }
+        }
+    }
+    if St.dialog == 4: Modal {
+        title: @tr("Delete this project?");
+        closed => { St.dialog = 0; }
+        Text { text: @tr("\"{}\" and its images will be deleted from this computer. This cannot be undone.", St.pending-name); color: Theme.soft; font-size: 13px; wrap: word-wrap; }
+        HorizontalLayout {
+            alignment: end;
+            spacing: 8px;
+            Btn { text: @tr("Keep"); clicked => { St.dialog = 0; } }
+            Btn { danger: true; text: @tr("Delete"); clicked => { St.dialog = 0; St.delete-project(St.pending-id); } }
+        }
+    }
+    if St.dialog == 5: Modal {
+        title: @tr("Rename");
+        closed => { St.dialog = 0; }
+        Field { text <=> St.pending-name; init => { self.focus(); self.select-all(); } accepted(t) => { St.dialog = 0; St.rename-layer(St.pending-id.to-float(), t); } }
+        HorizontalLayout { alignment: end; Btn { primary: true; text: @tr("Rename"); clicked => { St.dialog = 0; St.rename-layer(St.pending-id.to-float(), St.pending-name); } } }
+    }
+}

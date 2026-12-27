@@ -1,0 +1,535 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Btn, IconBtn, Icon, Label, Heading, Note, Field, Labeled, Check, Range, Rule, Card, Switch, Pill, Link } from "theme.slint";
+import { St, GameRow } from "studio-state.slint";
+
+// The colours of the pages being imitated, kept apart from the app's own.
+global Shop {
+    out property <color> page: #1b2838;
+    out property <color> row: #16202d;
+    out property <color> text: #c7d5e0;
+    out property <color> dim: #8091a2;
+    out property <color> link: #67c1f5;
+    out property <color> own: #ffd23f;
+    out property <string> font: "Arial";
+}
+
+component T inherits Text {
+    font-family: Shop.font;
+    color: Shop.text;
+    font-size: 13px;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+component Capsule inherits Rectangle {
+    in property <image> source;
+    in property <bool> own;
+    background: #0e151d;
+    clip: true;
+    Image { source: root.source; width: 100%; height: 100%; image-fit: cover; }
+    if root.own && root.source.width == 0: T { text: @tr("your game"); color: Shop.dim; font-size: 11px; }
+}
+
+component OwnFrame inherits Rectangle {
+    in property <bool> own;
+    visible: own && St.outline-own;
+    border-width: 3px;
+    border-color: Shop.own;
+}
+
+component Price inherits HorizontalLayout {
+    in property <GameRow> game;
+    alignment: end;
+    spacing: 0px;
+    if game.discount > 0: VerticalLayout {
+        alignment: center;
+        Rectangle { background: #4c6b22; height: 32px; width: 48px; T { text: "-" + game.discount + "%"; color: #beee11; font-size: 17px; font-weight: 700; } }
+    }
+    if game.discount > 0: VerticalLayout {
+        alignment: center;
+        Rectangle {
+            background: #344654; height: 32px; width: 72px;
+            VerticalLayout {
+                padding-right: 6px;
+                alignment: center;
+                T { text: game.old-price; color: #738895; font-size: 10px; horizontal-alignment: right; }
+                T { text: game.price; color: #beee11; font-size: 13px; horizontal-alignment: right; }
+            }
+        }
+    }
+    if game.discount == 0: T { text: game.price; horizontal-alignment: right; }
+}
+
+component Platforms inherits HorizontalLayout {
+    in property <GameRow> game;
+    alignment: start;
+    spacing: 5px;
+    if game.windows: T { text: "WIN"; font-size: 9px; color: Shop.dim; font-weight: 700; }
+    if game.mac: T { text: "MAC"; font-size: 9px; color: Shop.dim; font-weight: 700; }
+    if game.linux: T { text: "LINUX"; font-size: 9px; color: Shop.dim; font-weight: 700; }
+}
+
+component Review inherits T {
+    in property <GameRow> game;
+    text: game.review == "" ? @tr("No reviews yet") : game.review;
+    color: game.review-score >= 5 && game.review-score != 5 ? #66c0f4 : game.review-score == 0 ? Shop.dim : game.review-score == 5 ? #b9a074 : #c35c2c;
+    font-size: 12px;
+}
+
+component Chips inherits HorizontalLayout {
+    in property <[string]> tags;
+    in property <int> limit: 4;
+    alignment: start;
+    spacing: 4px;
+    for tag[i] in tags: Rectangle {
+        visible: i < root.limit;
+        width: i < root.limit ? t.preferred-width + 14px : 0px;
+        height: 20px;
+        background: #263f52;
+        border-radius: 2px;
+        t := T { text: tag; color: Shop.link; font-size: 11px; }
+    }
+}
+
+component SearchPage inherits HorizontalLayout {
+    spacing: 16px;
+    VerticalLayout {
+        width: 640px;
+        alignment: start;
+        spacing: 4px;
+        for game in St.rows: Rectangle {
+            height: 45px;
+            background: Shop.row;
+            HorizontalLayout {
+                spacing: 10px;
+                Capsule { width: 120px; source: game.image; own: game.own; }
+                VerticalLayout { alignment: center; spacing: 3px; horizontal-stretch: 1; T { text: game.name; } Platforms { game: game; } }
+                T { width: 92px; text: game.date; color: Shop.dim; font-size: 11px; }
+                VerticalLayout { alignment: center; Rectangle { width: 14px; height: 14px; border-radius: 3px; background: game.review-score == 0 ? #3b4a58 : game.review-score > 5 ? #4b8fbf : #a5784f; } }
+                Price { width: 126px; padding-right: 6px; game: game; }
+            }
+            OwnFrame { own: game.own; }
+        }
+    }
+    VerticalLayout {
+        alignment: start;
+        spacing: 0px;
+        Rectangle {
+            height: 34px; background: #316282; border-radius: 3px; border-width: 1px; border-color: #00000040;
+            HorizontalLayout { padding-left: 10px; padding-right: 8px; T { text: St.term == "" ? @tr("search") : St.term; color: #dbe9f4; horizontal-stretch: 1; } VerticalLayout { alignment: center; Icon { source: @image-url("icons/search.svg"); tint: #dbe9f4; } } }
+        }
+        Rectangle {
+            background: #3d4450;
+            VerticalLayout {
+                for game in St.suggestions: Rectangle {
+                    height: 57px;
+                    HorizontalLayout {
+                        padding: 6px;
+                        spacing: 9px;
+                        Capsule { width: 120px; source: game.image; own: game.own; }
+                        VerticalLayout { alignment: center; spacing: 3px; T { text: game.name; color: #dcdedf; font-size: 12px; } T { text: game.price; color: #b0aeac; font-size: 11px; } }
+                    }
+                    OwnFrame { own: game.own; }
+                }
+            }
+        }
+    }
+}
+
+component WidePage inherits VerticalLayout {
+    in property <bool> wishlist;
+    alignment: start;
+    spacing: 8px;
+    for game in St.rows: Rectangle {
+        height: root.wishlist ? 156px : 148px;
+        background: Shop.row;
+        HorizontalLayout {
+            padding: root.wishlist ? 10px : 6px;
+            spacing: 16px;
+            Capsule { width: 292px; height: 136px; source: game.image; own: game.own; }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                padding-top: 4px;
+                padding-bottom: 4px;
+                alignment: space-between;
+                T { text: game.name; font-size: 19px; color: white; }
+                if !root.wishlist: Chips { tags: game.tags; }
+                HorizontalLayout { alignment: start; spacing: 8px; if root.wishlist: T { text: @tr("Overall reviews:"); font-size: 11px; color: Shop.dim; } Review { game: game; } }
+                HorizontalLayout { alignment: start; spacing: 8px; if root.wishlist: T { text: @tr("Release date:"); font-size: 11px; color: Shop.dim; } T { text: game.date; color: Shop.dim; font-size: 12px; } }
+                HorizontalLayout {
+                    height: 32px;
+                    if root.wishlist: VerticalLayout { alignment: center; Chips { tags: game.tags; limit: 3; } }
+                    if !root.wishlist: Platforms { game: game; }
+                    Price { horizontal-stretch: 1; game: game; }
+                }
+            }
+        }
+        OwnFrame { own: game.own; }
+    }
+}
+
+component FeaturedPage inherits VerticalLayout {
+    alignment: start;
+    spacing: 14px;
+    T { text: @tr("FEATURED AND RECOMMENDED"); color: white; font-size: 14px; height: 20px; }
+    Rectangle {
+        height: 353px;
+        background: #0f1922;
+        HorizontalLayout {
+            Capsule { width: 616px; source: St.featured; own: true; }
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+                alignment: start;
+                T { text: St.own-name; font-size: 21px; color: white; wrap: word-wrap; }
+                T { text: St.own-review == "" ? @tr("Now available") : St.own-review; font-size: 15px; }
+                Chips { tags: St.own-tags; limit: 3; }
+                T { text: St.own-price; font-size: 13px; }
+            }
+        }
+        OwnFrame { own: true; }
+    }
+    FlexboxLayout {
+        spacing: 8px;
+        for game in St.rows: Rectangle {
+            width: 308px; height: 200px;
+            background: Shop.row;
+            VerticalLayout {
+                Capsule { height: 176px; source: game.image; own: game.own; }
+                HorizontalLayout { padding-left: 8px; padding-right: 8px; T { text: game.name; font-size: 11px; horizontal-stretch: 1; } T { text: game.price; font-size: 11px; } }
+            }
+            OwnFrame { own: game.own; }
+        }
+    }
+    T { text: @tr("SPECIAL OFFERS"); color: white; font-size: 14px; height: 24px; }
+    FlexboxLayout {
+        spacing: 16px;
+        for game in St.specials: Rectangle {
+            width: 214px; height: 296px;
+            background: Shop.row;
+            VerticalLayout {
+                Capsule { height: 256px; source: game.image; own: game.own; }
+                Price { padding-right: 4px; game: game; }
+            }
+            OwnFrame { own: game.own; }
+        }
+    }
+}
+
+component MorePage inherits VerticalLayout {
+    alignment: start;
+    spacing: 12px;
+    T { text: @tr("MORE LIKE THIS"); color: white; font-size: 14px; height: 20px; }
+    FlexboxLayout {
+        spacing: 5px;
+        for game in St.rows: Rectangle {
+            width: 184px; height: 104px;
+            background: Shop.row;
+            VerticalLayout {
+                Capsule { height: 69px; source: game.image; own: game.own; }
+                Price { padding-right: 6px; game: game; }
+            }
+            OwnFrame { own: game.own; }
+        }
+    }
+}
+
+component LibraryPage inherits HorizontalLayout {
+    spacing: 0px;
+    Rectangle {
+        width: 232px;
+        background: #24282f;
+        VerticalLayout {
+            alignment: start;
+            padding: 8px;
+            Rectangle { height: 28px; T { x: 6px; text: @tr("GAMES"); font-size: 11px; color: #8b929a; } }
+            for game in St.rows: Rectangle {
+                height: 22px;
+                background: game.own ? #3e4e69 : transparent;
+                HorizontalLayout {
+                    padding-left: 6px;
+                    spacing: 7px;
+                    VerticalLayout { alignment: center; Rectangle { width: 16px; height: 16px; clip: true; background: #3a414b; Image { source: game.image; width: 100%; height: 100%; image-fit: cover; } } }
+                    T { text: game.name; font-size: 12px; color: game.own ? white : #969a9f; }
+                }
+            }
+        }
+    }
+    VerticalLayout {
+        alignment: start;
+        width: 960px;
+        Rectangle {
+            height: 310px;
+            background: #171d25;
+            Image { source: St.hero; width: 100%; height: 100%; image-fit: fill; }
+            OwnFrame { own: true; }
+        }
+        Rectangle {
+            height: 66px;
+            background: #2a3039;
+            HorizontalLayout {
+                padding: 12px;
+                padding-left: 20px;
+                spacing: 26px;
+                Rectangle { width: 176px; border-radius: 2px; background: @linear-gradient(90deg, #6fcf21 0%, #47a51b 100%); HorizontalLayout { alignment: center; spacing: 8px; VerticalLayout { alignment: center; Icon { source: @image-url("icons/play.svg"); tint: white; } } T { text: @tr("PLAY"); color: white; font-size: 17px; font-weight: 700; } } }
+                VerticalLayout { alignment: center; T { text: @tr("LAST PLAYED"); font-size: 10px; color: #8b929a; } T { text: @tr("Today"); font-size: 12px; } }
+                VerticalLayout { alignment: center; horizontal-stretch: 1; T { text: @tr("PLAY TIME"); font-size: 10px; color: #8b929a; } T { text: @tr("4.2 hours"); font-size: 12px; } }
+            }
+        }
+        HorizontalLayout {
+            padding: 20px;
+            spacing: 20px;
+            VerticalLayout {
+                alignment: start;
+                spacing: 8px;
+                horizontal-stretch: 1;
+                T { text: @tr("ACTIVITY"); font-size: 12px; color: #8b929a; }
+                Rectangle { height: 56px; background: #2a3039; T { x: 12px; width: parent.width - 24px; text: @tr("Say something about this game to your friends..."); color: #67707b; } }
+            }
+            VerticalLayout {
+                alignment: start;
+                spacing: 8px;
+                width: 250px;
+                T { text: @tr("NOTES"); font-size: 12px; color: #8b929a; }
+                Rectangle { height: 56px; background: #2a3039; T { text: @tr("New note"); color: Shop.link; } }
+            }
+        }
+        VerticalLayout {
+            padding: 20px;
+            padding-top: 0px;
+            spacing: 12px;
+            alignment: start;
+            T { text: @tr("RECENT GAMES"); font-size: 12px; color: #8b929a; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 14px;
+                for game in St.recent: Rectangle { width: 292px; height: 136px; Capsule { source: game.image; own: game.own; } OwnFrame { own: game.own; } }
+            }
+            T { text: @tr("ALL GAMES"); font-size: 12px; color: #8b929a; }
+            FlexboxLayout {
+                spacing: 14px;
+                for game in St.specials: Rectangle { width: 150px; height: 225px; Capsule { source: game.image; own: game.own; } OwnFrame { own: game.own; } }
+            }
+        }
+    }
+}
+
+component SizesPage inherits VerticalLayout {
+    alignment: start;
+    spacing: 26px;
+    for row in St.sizes: VerticalLayout {
+        alignment: start;
+        spacing: 10px;
+        HorizontalLayout { alignment: start; spacing: 10px; T { text: row.name; color: white; font-size: 15px; font-weight: 700; } T { text: row.dims; color: Shop.dim; font-size: 12px; } }
+        FlexboxLayout {
+            spacing: 18px;
+            cross-axis-alignment: end;
+            for item in row.sizes: VerticalLayout {
+                alignment: end;
+                spacing: 5px;
+                width: max(item.w * 1px, 110px);
+                height: item.h * 1px + 20px;
+                HorizontalLayout { alignment: start; Rectangle { width: item.w * 1px; height: item.h * 1px; background: #0e151d; Image { source: item.image; width: 100%; height: 100%; } } }
+                T { text: item.label + "  " + item.dims; color: Shop.dim; font-size: 11px; height: 15px; }
+            }
+        }
+    }
+    if St.sizes.length == 0: T { text: @tr("Add artwork to see it here."); color: Shop.dim; }
+}
+
+component PoolRow inherits Rectangle {
+    in property <string> text;
+    in property <int> value;
+    in property <bool> enabled: true;
+    height: 26px;
+    HorizontalLayout {
+        spacing: 9px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 15px; height: 15px; border-radius: 7.5px; border-width: St.pool == root.value ? 4px : 1px;
+                border-color: St.pool == root.value ? Theme.accent : Theme.edge; background: St.pool == root.value ? Theme.on-accent : Theme.window;
+            }
+        }
+        Text { text: root.text; color: root.enabled ? Theme.text : Theme.faint; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+    }
+    TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { St.set-pool(root.value); } }
+}
+
+component Options inherits VerticalLayout {
+    width: 306px;
+    ScrollView {
+        VerticalLayout {
+            alignment: start;
+            spacing: 10px;
+            padding-right: 8px;
+            if St.tab != "sizes": Card {
+                title: @tr("Show your game next to");
+                VerticalLayout {
+                    spacing: 3px;
+                    PoolRow { text: @tr("Games with similar tags"); value: 0; }
+                    if St.pool == 0 && St.tags.length == 0: HorizontalLayout { padding-left: 24px; padding-bottom: 4px; Btn { text: @tr("Add a tag..."); clicked => { St.open-tags(0); } } }
+                    PoolRow { text: @tr("Steam's own More Like This"); value: 1; enabled: St.linked != ""; }
+                    PoolRow { text: @tr("What a Steam search finds"); value: 2; }
+                    if St.pool == 2: HorizontalLayout { padding-left: 24px; padding-bottom: 4px; Field { text <=> St.term; placeholder: @tr("Type and press Enter"); accepted => { St.refresh-pool(); } } }
+                    PoolRow { text: @tr("Top games with one tag"); value: 3; }
+                    if St.pool == 3: HorizontalLayout { padding-left: 24px; padding-bottom: 4px; Btn { text: St.pool-tag == "" ? @tr("Choose a tag...") : St.pool-tag; menu: true; clicked => { St.open-tags(1); } } }
+                    PoolRow { text: @tr("Random top games"); value: 4; }
+                    if St.pool == 4: HorizontalLayout { padding-left: 24px; Btn { text: @tr("Show other games"); icon: @image-url("icons/refresh.svg"); clicked => { St.refresh-pool(); } } }
+                }
+                if St.pool == 0 && St.tags.length == 0: Note { text: @tr("Popular games are shown until you add tags."); font-size: 11px; }
+                if St.loading != "": Text { text: St.loading; color: Theme.warn; font-size: 12px; wrap: word-wrap; }
+            }
+            if St.tab != "sizes": Card {
+                title: @tr("Your position");
+                VerticalLayout {
+                    spacing: 2px;
+                    HorizontalLayout { height: 20px; Text { text: @tr("In the list"); color: Theme.text; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; } Text { text: @tr("{} of {}", min(round(St.position) + 1, St.rows.length), St.rows.length); color: Theme.soft; font-size: 12px; vertical-alignment: center; } }
+                    Range { minimum: 0; maximum: max(1, St.rows.length - 1); value <=> St.position; moved => { St.position-changed(); } }
+                }
+                if St.tab == "search": VerticalLayout {
+                    spacing: 2px;
+                    HorizontalLayout { height: 20px; Text { text: @tr("In the suggestions"); color: Theme.text; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; } Text { text: @tr("{} of {}", min(round(St.suggest-position) + 1, St.suggestions.length), St.suggestions.length); color: Theme.soft; font-size: 12px; vertical-alignment: center; } }
+                    Range { minimum: 0; maximum: 4; value <=> St.suggest-position; moved => { St.position-changed(); } }
+                }
+            }
+            Card {
+                title: @tr("Test it");
+                Switch { text: @tr("Outline"); note: @tr("Frames your game"); checked: St.outline-own; toggled(on) => { St.outline-own = on; St.scrolled(); } }
+                Switch { text: @tr("Squint"); note: @tr("Blurs the page. Does yours still stand out?"); checked: St.squint; toggled(on) => { St.set-filter(0, on); } }
+                Switch { text: @tr("Greyscale"); note: @tr("Leaves only light and dark"); checked: St.grey; toggled(on) => { St.set-filter(1, on); } }
+            }
+            Card {
+                title: @tr("Your store page");
+                Text { text: St.linked == "" ? @tr("Already on Steam?") : @tr("Linked to App ID {}", St.linked); color: Theme.text; font-size: 13px; font-weight: 600; }
+                Note { text: @tr("Fills in your name, tags, price and the images that are live now."); }
+                HorizontalLayout {
+                    spacing: 6px;
+                    Field { text <=> St.link; placeholder: @tr("Steam link or App ID"); accepted(t) => { St.import-link(t); } }
+                    Btn { text: St.linked != "" && St.link == "" ? @tr("Refresh") : @tr("Import"); clicked => { St.import-link(St.link == "" ? St.linked : St.link); } }
+                }
+                Rule { }
+                HorizontalLayout { height: 30px; Text { text: @tr("Tags"); color: Theme.text; font-size: 13px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; } Btn { text: @tr("Add"); icon: @image-url("icons/plus.svg"); clicked => { St.open-tags(0); } } }
+                if St.tags.length > 0: VerticalLayout {
+                    spacing: 3px;
+                    for tag[i] in St.tags: Rectangle {
+                        height: 28px;
+                        background: t.has-hover ? Theme.raised : Theme.window;
+                        border-radius: 5px;
+                        border-width: 1px;
+                        border-color: i < 4 ? Theme.edge : Theme.line;
+                        t := TouchArea { }
+                        HorizontalLayout {
+                            padding-left: 9px;
+                            padding-right: 2px;
+                            Text { text: (i + 1) + "  " + tag.name; color: i < 4 ? Theme.text : Theme.faint; font-size: 12px; vertical-alignment: center; horizontal-stretch: 1; overflow: elide; }
+                            VerticalLayout { alignment: center; IconBtn { size: 24px; icon: @image-url("icons/left.svg"); tip: @tr("Make it first"); enabled: i > 0; clicked => { St.move-tag(i, 0); } } }
+                            VerticalLayout { alignment: center; IconBtn { size: 24px; icon: @image-url("icons/down.svg"); tip: @tr("Move down"); enabled: i < St.tags.length - 1; clicked => { St.move-tag(i, i + 1); } } }
+                            VerticalLayout { alignment: center; IconBtn { size: 24px; icon: @image-url("icons/close.svg"); tip: @tr("Remove"); clicked => { St.remove-tag(i); } } }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 10px;
+                    Labeled { label: @tr("Price"); Field { text <=> St.price; placeholder: "$14.99"; edited => { St.store-edited(); } } }
+                    Labeled { label: @tr("Release date"); Field { text <=> St.release; placeholder: @tr("Coming soon"); edited => { St.store-edited(); } } }
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    HorizontalLayout { height: 20px; Label { text: @tr("Discount"); horizontal-stretch: 1; } Text { text: round(St.discount) + "%"; color: Theme.soft; font-size: 12px; vertical-alignment: center; } }
+                    Range { minimum: 0; maximum: 90; value <=> St.discount; moved => { St.store-edited(); } }
+                }
+                Labeled { label: @tr("Short description"); Field { text <=> St.description; edited => { St.store-edited(); } } }
+                HorizontalLayout {
+                    spacing: 4px;
+                    Check { text: "Windows"; checked: St.windows; toggled(on) => { St.set-platform(0, on); } }
+                    Check { text: "macOS"; checked: St.mac; toggled(on) => { St.set-platform(1, on); } }
+                    Check { text: "Linux"; checked: St.linux; toggled(on) => { St.set-platform(2, on); } }
+                }
+            }
+        }
+    }
+}
+
+export component PreviewView inherits HorizontalLayout {
+    padding: St.fullscreen ? 0px : 10px;
+    spacing: 12px;
+    if St.options-open && !St.fullscreen: Options { }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 10px;
+        if !St.fullscreen: Rectangle {
+            height: 50px;
+            vertical-stretch: 0;
+            background: Theme.panel;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Theme.frame;
+            HorizontalLayout {
+                x: 0px;
+                y: 0px;
+                width: parent.width;
+                height: parent.height;
+                padding: 9px;
+                spacing: 4px;
+                Btn { height: 32px; text: parent.width < 900px ? "" : @tr("Options"); tip: @tr("Options"); icon: @image-url("icons/panel.svg"); clicked => { St.options-open = !St.options-open; St.scrolled(); } }
+                VerticalLayout { alignment: center; padding-left: 4px; padding-right: 4px; Rule { upright: true; } }
+                Pill { text: @tr("Search"); active: St.tab == "search"; clicked => { St.set-tab("search"); } }
+                Pill { text: @tr("Tag page"); active: St.tab == "browse"; clicked => { St.set-tab("browse"); } }
+                Pill { text: @tr("Home page"); active: St.tab == "featured"; clicked => { St.set-tab("featured"); } }
+                Pill { text: @tr("More like this"); active: St.tab == "morelike"; clicked => { St.set-tab("morelike"); } }
+                Pill { text: @tr("Wishlist"); active: St.tab == "wishlist"; clicked => { St.set-tab("wishlist"); } }
+                Pill { text: @tr("Library"); active: St.tab == "library"; clicked => { St.set-tab("library"); } }
+                Pill { text: @tr("Real sizes"); active: St.tab == "sizes"; clicked => { St.set-tab("sizes"); } }
+                Rectangle { horizontal-stretch: 1; }
+                Btn { height: 32px; text: parent.width < 900px ? "" : @tr("Full screen"); tip: @tr("Full screen") + "  F11"; icon: @image-url("icons/full.svg"); clicked => { St.toggle-fullscreen(); } }
+            }
+        }
+        page := Rectangle {
+            vertical-stretch: 1;
+            border-radius: St.fullscreen ? 0px : 10px;
+            border-width: St.fullscreen ? 0px : 1px;
+            border-color: Theme.frame;
+            background: St.tab == "library" ? #171d25 : Shop.page;
+            clip: true;
+            property <length> px: self.absolute-position.x;
+            property <length> py: self.absolute-position.y;
+            function report() { St.page-x = self.absolute-position.x; St.page-y = self.absolute-position.y; St.page-w = self.width; St.page-h = self.height; St.scrolled(); }
+            changed px => { self.report(); }
+            changed py => { self.report(); }
+            changed width => { self.report(); }
+            changed height => { self.report(); }
+            init => { self.report(); }
+            property <length> column: St.tab == "library" ? 1192px : 940px;
+            view := ScrollView {
+                content-width: max(self.visible-width, page.column + (St.tab == "library" ? 0px : 40px));
+                scrolled => { St.scrolled(); }
+                VerticalLayout {
+                    alignment: start;
+                    HorizontalLayout {
+                        alignment: center;
+                        padding-top: St.tab == "library" ? 0px : 24px;
+                        padding-bottom: 40px;
+                        VerticalLayout {
+                            width: page.column;
+                            alignment: start;
+                            if St.tab == "search": SearchPage { }
+                            if St.tab == "browse": WidePage { }
+                            if St.tab == "wishlist": WidePage { wishlist: true; }
+                            if St.tab == "featured": FeaturedPage { }
+                            if St.tab == "morelike": MorePage { }
+                            if St.tab == "library": LibraryPage { }
+                            if St.tab == "sizes": SizesPage { }
+                        }
+                    }
+                }
+            }
+            // A blurred or grey picture of what is underneath; clicks and scrolling go through it.
+            if St.filter-on: Image { width: 100%; height: 100%; source: St.filtered; image-fit: fill; }
+            if St.fullscreen: Rectangle {
+                x: parent.width - self.width - 18px; y: 12px; width: 120px; height: 30px;
+                Btn { width: 100%; text: @tr("Exit") + "  Esc"; clicked => { St.toggle-fullscreen(); } }
+            }
+        }
+    }
+}

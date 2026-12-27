@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Samovar
+Comment=Steam artwork studio and build uploader
+Exec=samovar
+Icon=samovar
+Terminal=false
+Categories=Development;Graphics;
+StartupWMClass=samovar

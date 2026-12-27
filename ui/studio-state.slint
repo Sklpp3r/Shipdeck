@@ -1,0 +1,255 @@
+export struct ZoneItem { label: string, x: float, y: float, w: float, h: float, keep: bool }
+export struct BoardTitle { text: string, x: length, y: length }
+// kind: 0 background, 1 title, 2 character
+export struct LayerDetail {
+    id: int, is-folder: bool, kind: int, locked: bool, hidden: bool, flip: bool, sharp: bool, image: image, ratio: float,
+    focus-x: float, focus-y: float, images: int, size-text: string, turn-text: string, can-place: bool,
+}
+export struct CardItem {
+    key: string, name: string, dims: string, size: string, image: image, ratio: float,
+    // 0 empty, 1 live image from Steam, 2 made from layers, 3 finished file
+    state: int,
+    // 0 store, 1 library, 2 bundle, 3 custom, 4 logo position
+    group: int,
+    warning: string,
+    // Where players meet it
+    place: string,
+    // Position and picture size on the overview
+    x: length, y: length, w: length, h: length,
+    zones: [ZoneItem],
+}
+export struct GroupItem { title: string, cards: [CardItem] }
+export struct LayerItem {
+    id: int, name: string, is-folder: bool, inside: bool, closed: bool, hidden: bool, selected: bool,
+    kind: int, locked: bool, thumb: image, panel: int,
+}
+export struct ToggleItem { id: int, name: string, on: bool }
+export struct ShownItem { label: string, dims: string, w: float, h: float, image: image }
+export struct GameRow {
+    name: string, image: image, price: string, old-price: string, discount: int, tags: [string], review: string, review-score: int,
+    date: string, own: bool, windows: bool, mac: bool, linux: bool,
+}
+export struct SizeRow { name: string, dims: string, sizes: [ShownItem] }
+export struct TagItem { id: int, name: string }
+export struct ProjectItem { id: string, name: string, when: string, thumb: image, bundle: bool }
+export struct Handle { x: length, y: length }
+export struct BundleSlot { label: string, thumb: image, filled: bool, name: string }
+
+export global St {
+    // 0 projects, 1 start, 2 all images, 3 editor, 4 preview, 5 download
+    in-out property <int> view: 0;
+    in property <[ProjectItem]> projects;
+    in-out property <string> name;
+    in property <bool> can-undo;
+    in property <bool> can-redo;
+    in property <int> games: 1;
+    in property <int> quality;
+    in-out property <float> zoom: 100;
+    in-out property <bool> show-zones;
+    in-out property <bool> show-handles: true;
+    in-out property <bool> layers-open: true;
+    // One per section, plus every card in one row for the strip.
+    in property <[GroupItem]> groups;
+    in property <[CardItem]> cards;
+    in property <[LayerItem]> layers;
+    in property <[BundleSlot]> bundle-slots;
+    in property <bool> has-title;
+    in property <bool> has-art;
+    in property <bool> has-live;
+    in property <string> working;
+
+    // Raised when shortcuts should work again, for example after leaving a text field.
+    in-out property <int> want-keys;
+
+    // Overview
+    in property <length> board-w;
+    in property <length> board-h;
+    in property <[BoardTitle]> titles;
+    // Card that is being arranged in place
+    in property <string> active;
+    in property <int> touched;
+
+    // Selected layer
+    in property <bool> has-layer;
+    in property <LayerDetail> layer;
+    in-out property <string> layer-name;
+    in-out property <float> size-knob;
+    in-out property <float> turn-knob;
+    in-out property <float> opacity-knob: 1;
+    in property <string> copy-from;
+
+    // Editor
+    in property <string> slot;
+    in property <string> slot-name;
+    in property <string> slot-dims;
+    in property <float> slot-ratio: 1;
+    in property <int> slot-state;
+    in property <string> slot-rule;
+    in property <string> slot-warning;
+    in property <string> slot-tab;
+    in property <bool> slot-custom;
+    in property <bool> slot-has-live;
+    in property <bool> slot-exportable;
+    in property <image> canvas;
+    in property <[ZoneItem]> zones;
+    in property <[ToggleItem]> slot-layers;
+    in property <[ShownItem]> shown;
+    in property <bool> has-selection;
+    in property <string> outline;
+    in property <[Handle]> handles;
+    in property <length> guide-x: -1px;
+    in property <length> guide-y: -1px;
+    // 0 default, 1 move, 2 rotate, 3 ew, 4 ns, 5 nwse, 6 nesw
+    in property <int> cursor;
+    in property <string> readout;
+
+    // Preview
+    in-out property <string> tab: "search";
+    in-out property <bool> options-open: true;
+    in-out property <bool> fullscreen;
+    in property <[GameRow]> rows;
+    in property <[GameRow]> suggestions;
+    in property <[GameRow]> specials;
+    in property <[GameRow]> recent;
+    in property <[SizeRow]> sizes;
+    in property <image> featured;
+    in property <image> hero;
+    in property <string> own-name;
+    in property <[string]> own-tags;
+    in property <string> own-price;
+    in property <string> own-old-price;
+    in property <int> own-discount;
+    in property <string> own-review;
+    in property <string> own-date;
+    in property <string> loading;
+    // 0 similar tags, 1 more like this, 2 search, 3 one tag, 4 random
+    in property <int> pool;
+    in-out property <string> term;
+    in property <string> pool-tag;
+    in-out property <float> position;
+    in-out property <float> suggest-position;
+    in-out property <bool> outline-own: true;
+    in property <bool> squint;
+    in property <bool> grey;
+    in property <image> filtered;
+    in property <bool> filter-on;
+    in-out property <length> page-x;
+    in-out property <length> page-y;
+    in-out property <length> page-w;
+    in-out property <length> page-h;
+    in-out property <string> link;
+    in property <string> linked;
+    in property <[TagItem]> tags;
+    in-out property <string> price;
+    in-out property <float> discount;
+    in-out property <string> release;
+    in-out property <string> description;
+    in property <bool> windows;
+    in property <bool> mac;
+    in property <bool> linux;
+
+    // Download
+    in property <int> problem-count;
+    in property <int> untitled;
+    in property <int> ready-count;
+    in property <int> total-count;
+    in property <bool> include-live;
+
+    // Dialogs: 0 none, 1 custom size, 2 shortcuts, 3 tag picker, 4 delete project, 5 rename layer
+    in-out property <int> dialog;
+    in property <[TagItem]> found-tags;
+    in-out property <string> tag-filter;
+    in-out property <string> pending-id;
+    in-out property <string> pending-name;
+
+    callback open-project(string);
+    callback preview-project(string);
+    callback new-project;
+    callback duplicate-project(string);
+    callback backup-project(string);
+    callback ask-delete(string, string);
+    callback delete-project(string);
+    callback open-backup;
+    callback go-projects;
+    callback go(int);
+    callback rename(string);
+    callback add-layers;
+    callback add-title;
+    callback add-art;
+    callback import-ready;
+    callback import-link(string);
+    callback set-games(int);
+    callback fill-panel(int);
+    callback fill-panel-link(int, string);
+    callback undo;
+    callback redo;
+    callback set-quality(int);
+    callback add-custom(string, string, string);
+    callback remove-custom;
+    callback replace-all-live;
+
+    callback add-folder;
+    callback select-layer(int);
+    callback toggle-layer(int);
+    callback toggle-folder(int);
+    callback remove-layer(int);
+    callback move-row(int, int);
+    callback move-out(int);
+    callback rename-layer(int, string);
+
+    callback set-size(float);
+    callback set-turn(float);
+    callback set-opacity(float);
+    callback set-focus(float, float);
+    // 0 fit, 1 fill, 2 centre
+    callback place-layer(int);
+    callback copy-to-all;
+    callback reset-layer;
+    // 0 locked, 1 hidden, 2 flip, 3 sharp
+    callback set-flag(int, bool);
+    callback set-kind(int);
+    callback layer-edge(bool);
+    callback duplicate-layer(int);
+    callback undo-touched;
+    callback board-area(length, length);
+    callback zoomed;
+    callback card-pointer(string, int, length, length, length, length, bool, bool, bool);
+
+    callback open-slot(string);
+    callback step-slot(int);
+    callback use-file(string);
+    callback drop-file(string);
+    callback replace-live(string);
+    callback show-live(string);
+    callback save-png(string);
+    callback reset-placement;
+    callback pin-logo(int);
+    callback toggle-slot-layer(int, bool);
+    callback canvas-area(length, length);
+    callback pointer(int, length, length, bool, bool, bool);
+    callback wheel(float, bool);
+    callback nudge(int, int, bool);
+    callback escape;
+    callback open-rules;
+    callback open-templates;
+    callback open-steamworks;
+
+    callback set-tab(string);
+    callback set-pool(int);
+    callback refresh-pool;
+    callback position-changed;
+    callback set-filter(int, bool);
+    callback scrolled;
+    callback toggle-fullscreen;
+    callback pick-tag(int);
+    callback open-tags(int);
+    callback filter-tags(string);
+    callback move-tag(int, int);
+    callback remove-tag(int);
+    callback store-edited;
+    callback set-platform(int, bool);
+
+    callback set-include-live(bool);
+    callback save-zip;
+    callback save-backup;
+}

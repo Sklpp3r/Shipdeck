@@ -1,0 +1,163 @@
+import { Theme, Tip, IconBtn, Icon } from "theme.slint";
+import { UploaderView, Up, GameItem, DepotItem, LogLine } from "uploader.slint";
+import { StudioView } from "studio.slint";
+import { St, CardItem, GroupItem, LayerItem, ToggleItem, ZoneItem, BoardTitle, LayerDetail, ShownItem, GameRow, SizeRow, TagItem, ProjectItem, Handle, BundleSlot } from "studio-state.slint";
+
+export { Theme, Tip, Up, St, GameItem, DepotItem, LogLine, CardItem, GroupItem, LayerItem, ToggleItem, ZoneItem, BoardTitle, LayerDetail, ShownItem, GameRow, SizeRow, TagItem, ProjectItem, Handle, BundleSlot }
+
+export global Shell {
+    // 0 studio, 1 uploader
+    in-out property <int> mode: 0;
+    in property <bool> turkish;
+    in property <bool> maximized;
+    in-out property <string> toast;
+    in-out property <bool> toast-bad;
+    in property <bool> dropping;
+    callback set-mode(int);
+    callback set-turkish(bool);
+    callback drag-window;
+    callback minimize;
+    callback toggle-maximize;
+    callback close;
+}
+
+component ModeBtn inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> active;
+    callback clicked;
+    border-radius: 5px;
+    background: active ? Theme.tint : t.has-hover ? Theme.raised : transparent;
+    border-width: 1px;
+    border-color: active ? Theme.accent : transparent;
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selected: root.active;
+    accessible-action-default => { root.clicked(); }
+    HorizontalLayout {
+        padding-left: 11px;
+        padding-right: 13px;
+        spacing: 7px;
+        VerticalLayout { alignment: center; Icon { source: root.icon; tint: root.active ? Theme.accent : Theme.faint; } }
+        Text { text: root.text; color: root.active ? Theme.text : Theme.soft; font-size: 13px; font-weight: root.active ? 600 : 500; vertical-alignment: center; }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component WindowBtn inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <bool> closes;
+    callback clicked;
+    width: 44px;
+    background: t.has-hover ? (closes ? #c43d33 : Theme.hover) : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    Icon { source: root.icon; tint: t.has-hover ? white : Theme.soft; }
+    t := TouchArea { clicked => { root.clicked(); } }
+}
+
+component TitleBar inherits Rectangle {
+    height: 42px;
+    vertical-stretch: 0;
+    background: Theme.window;
+    TouchArea {
+        // Only once the pointer moves, so that a double click still arrives.
+        moved => { if self.pressed && (abs(self.mouse-x - self.pressed-x) > 3px || abs(self.mouse-y - self.pressed-y) > 3px) { Shell.drag-window(); } }
+        double-clicked => { Shell.toggle-maximize(); }
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        spacing: 14px;
+        HorizontalLayout {
+            spacing: 8px;
+            VerticalLayout { alignment: center; Image { width: 20px; height: 20px; source: @image-url("icons/logo.svg"); } }
+            Text { text: "Samovar"; color: Theme.text; font-size: 13px; font-weight: 700; vertical-alignment: center; }
+        }
+        HorizontalLayout {
+            padding-top: 6px;
+            padding-bottom: 6px;
+            spacing: 3px;
+            horizontal-stretch: 0;
+            ModeBtn { text: @tr("Artwork Studio"); icon: @image-url("icons/image.svg"); active: Shell.mode == 0; clicked => { Shell.set-mode(0); } }
+            ModeBtn { text: @tr("Build Uploader"); icon: @image-url("icons/upload.svg"); active: Shell.mode == 1; clicked => { Shell.set-mode(1); } }
+        }
+        Rectangle { horizontal-stretch: 1; }
+        HorizontalLayout {
+            horizontal-stretch: 0;
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 34px; height: 26px; border-radius: 5px; background: lang.has-hover ? Theme.hover : transparent;
+                    accessible-role: button;
+                    accessible-label: Shell.turkish ? "English" : "Türkçe";
+                    Text { text: Shell.turkish ? "TR" : "EN"; color: Theme.soft; font-size: 12px; font-weight: 600; }
+                    lang := TouchArea { mouse-cursor: pointer; clicked => { Shell.set-turkish(!Shell.turkish); } }
+                }
+            }
+            Rectangle { width: 8px; }
+            WindowBtn { icon: @image-url("icons/minimize.svg"); label: @tr("Minimize"); clicked => { Shell.minimize(); } }
+            WindowBtn { icon: @image-url("icons/maximize.svg"); label: @tr("Maximize"); clicked => { Shell.toggle-maximize(); } }
+            WindowBtn { icon: @image-url("icons/close.svg"); label: @tr("Close"); closes: true; clicked => { Shell.close(); } }
+        }
+    }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.line; }
+}
+
+
+export component AppWindow inherits Window {
+    title: "Samovar";
+    icon: @image-url("icons/logo.svg");
+    no-frame: true;
+    resize-border-width: 6px;
+    preferred-width: 1440px;
+    preferred-height: 860px;
+    min-width: 1140px;
+    min-height: 600px;
+    background: Theme.window;
+    default-font-family: "Archivo";
+    default-font-size: 13px;
+
+    VerticalLayout {
+        if !St.fullscreen: TitleBar { }
+        Rectangle {
+            vertical-stretch: 1;
+            if Shell.mode == 0: StudioView { width: 100%; height: 100%; init => { self.take-focus(); } }
+            if Shell.mode == 1: UploaderView { width: 100%; height: 100%; }
+        }
+    }
+    // Without a system frame the window needs its own edge on a dark desktop.
+    if !St.fullscreen && !Shell.maximized: Rectangle { border-width: 1px; border-color: Theme.frame; }
+    if Shell.dropping: Rectangle {
+        background: #06151cb8;
+        border-width: 2px;
+        border-color: Theme.accent;
+        Text { text: @tr("Drop to add"); color: Theme.text; font-size: 22px; font-weight: 700; }
+    }
+    if Shell.toast != "": Rectangle {
+        property <length> room: min(toast.preferred-width + 32px, root.width - 60px);
+        width: room;
+        height: toast.preferred-height + 20px;
+        y: root.height - self.height - (Shell.mode == 1 ? 66px : 24px);
+        background: Theme.raised;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: Shell.toast-bad ? Theme.bad : Theme.edge;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #00000090;
+        toast := Text { width: min(self.preferred-width, root.width - 92px); text: Shell.toast; color: Theme.text; font-size: 13px; wrap: word-wrap; horizontal-alignment: center; }
+        TouchArea { clicked => { Shell.toast = ""; } }
+    }
+    if Tip.text != "": Rectangle {
+        x: clamp(Tip.x - self.width / 2, 6px, root.width - self.width - 6px);
+        y: Tip.y + self.height > root.height - 4px ? Tip.y - self.height - 48px : Tip.y;
+        width: tip.preferred-width + 16px;
+        height: 25px;
+        background: #0c0d0e;
+        border-radius: 4px;
+        border-width: 1px;
+        border-color: Theme.edge;
+        tip := Text { text: Tip.text; color: Theme.text; font-size: 12px; }
+    }
+}

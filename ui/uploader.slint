@@ -1,0 +1,411 @@
+import { ScrollView, AboutSlint } from "std-widgets.slint";
+import { Theme, Btn, IconBtn, Icon, Label, Heading, Note, Field, Labeled, Switch, Pill, Card } from "theme.slint";
+
+export struct GameItem { name: string, app-id: string }
+export struct DepotItem { name: string, id: string, path: string, exclusions: string }
+// level: 0 plain, 1 info, 2 good, 3 warning, 4 error
+export struct LogLine { text: string, level: int }
+
+export global Up {
+    in-out property <int> tab: 0;
+    in property <[GameItem]> games;
+    in-out property <int> current: -1;
+    in-out property <string> name;
+    in-out property <string> app-id;
+    in-out property <string> note;
+    in-out property <string> branch;
+    in property <[DepotItem]> depots;
+    in-out property <string> username;
+    in property <bool> steamcmd-ready;
+    in property <bool> steamcmd-own;
+    in property <string> steamcmd-path;
+    in property <string> missing-libraries;
+    in-out property <bool> check-updates: true;
+    in property <string> update-text;
+    in property <bool> update-ready;
+    in property <bool> menu-supported;
+    in property <bool> menu-installed;
+    in property <string> version;
+    in property <string> config-error;
+
+    in property <bool> busy;
+    in property <string> status;
+    in property <int> status-level;
+    // 0 none, 1 password, 2 email code, 3 app code
+    in-out property <int> prompt;
+    in-out property <string> answer;
+    in-out property <bool> log-open;
+    in property <[LogLine]> log;
+    in-out property <int> log-bump;
+    in property <string> log-text;
+    in property <bool> has-build-page;
+    in property <[string]> problems;
+
+    callback select(int);
+    callback add-game;
+    callback import-script;
+    callback delete-game;
+    callback edited;
+    callback add-depot;
+    callback remove-depot(int);
+    callback pick-folder(int);
+    callback depot-edited(int, string, string);
+    callback install;
+    callback choose-steamcmd;
+    callback use-managed;
+    callback remove-steamcmd;
+    callback check-now;
+    callback get-update;
+    callback toggle-menu;
+    callback send-answer(string);
+    callback cancel;
+    callback test;
+    callback upload;
+    callback open-build-page;
+    callback fill-log-text;
+}
+
+component DepotCard inherits Rectangle {
+    in property <DepotItem> depot;
+    in property <int> index;
+    background: Theme.panel;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.frame;
+    vertical-stretch: 0;
+    VerticalLayout {
+        padding: 14px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 12px;
+            Labeled {
+                label: @tr("Depot name");
+                horizontal-stretch: 2;
+                Field { text: root.depot.name; placeholder: "Windows"; edited(t) => { Up.depot-edited(root.index, "name", t); } }
+            }
+            Labeled {
+                label: "Depot ID";
+                horizontal-stretch: 1;
+                Field { text: root.depot.id; placeholder: "481"; mono: true; edited(t) => { Up.depot-edited(root.index, "id", t); } }
+            }
+            VerticalLayout {
+                alignment: end;
+                IconBtn { icon: @image-url("icons/trash.svg"); tip: @tr("Remove depot"); danger: true; size: 30px; clicked => { Up.remove-depot(root.index); } }
+            }
+        }
+        Labeled {
+            label: @tr("Build folder");
+            HorizontalLayout {
+                spacing: 8px;
+                Field { text: root.depot.path; placeholder: @tr("Full path, files are uploaded from here"); edited(t) => { Up.depot-edited(root.index, "path", t); } }
+                Btn { text: @tr("Choose..."); icon: @image-url("icons/folder.svg"); clicked => { Up.pick-folder(root.index); } }
+            }
+        }
+        Labeled {
+            label: @tr("Files to skip");
+            Field { text: root.depot.exclusions; placeholder: "*.pdb, *.log, debug/*"; mono: true; edited(t) => { Up.depot-edited(root.index, "exclusions", t); } }
+        }
+    }
+}
+
+component GamesTab inherits HorizontalLayout {
+    property <bool> confirm-delete;
+    padding: 10px;
+    spacing: 12px;
+    Rectangle {
+        width: 256px;
+        background: Theme.panel;
+        border-radius: 10px;
+        border-width: 1px;
+        border-color: Theme.frame;
+        VerticalLayout {
+            padding: 12px;
+            spacing: 10px;
+            ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    alignment: start;
+                    spacing: 5px;
+                    for game[i] in Up.games: Rectangle {
+                        height: 50px;
+                        border-radius: 7px;
+                        border-width: 1px;
+                        border-color: i == Up.current ? Theme.accent : Theme.line;
+                        background: i == Up.current ? Theme.tint : t.has-hover ? Theme.raised : Theme.window;
+                        accessible-role: list-item;
+                        accessible-label: game.name;
+                        accessible-action-default => { Up.select(i); }
+                        VerticalLayout {
+                            padding-left: 11px;
+                            padding-right: 8px;
+                            alignment: center;
+                            spacing: 2px;
+                            Text { text: game.name; color: Theme.text; font-size: 13px; font-weight: 600; overflow: elide; }
+                            Text { text: game.app-id == "" ? @tr("No App ID") : game.app-id; color: Theme.faint; font-size: 11px; font-family: Theme.mono; overflow: elide; }
+                        }
+                        t := TouchArea { mouse-cursor: pointer; clicked => { Up.select(i); } }
+                    }
+                }
+            }
+            Btn { text: @tr("Add game"); icon: @image-url("icons/plus.svg"); clicked => { Up.add-game(); } }
+            Btn { text: @tr("Import script..."); icon: @image-url("icons/upload.svg"); tip: @tr("Reads app_<id>.vdf from the Steamworks SDK"); clicked => { Up.import-script(); } }
+        }
+    }
+    if Up.current < 0: VerticalLayout {
+        alignment: center;
+        spacing: 8px;
+        Text { text: @tr("Add the game you want to upload"); color: Theme.text; font-size: 18px; font-weight: 600; horizontal-alignment: center; }
+        Text { text: @tr("Or import the build script you already use with the Steamworks SDK."); color: Theme.soft; font-size: 13px; horizontal-alignment: center; }
+        HorizontalLayout {
+            alignment: center;
+            padding-top: 10px;
+            spacing: 8px;
+            Btn { primary: true; text: @tr("Add game"); clicked => { Up.add-game(); } }
+            Btn { text: @tr("Import script..."); clicked => { Up.import-script(); } }
+        }
+    }
+    if Up.current >= 0: ScrollView {
+        horizontal-stretch: 1;
+        VerticalLayout {
+            alignment: start;
+            padding-right: 10px;
+            spacing: 12px;
+            Card { title: @tr("Game"); foldable: false; HorizontalLayout {
+                spacing: 12px;
+                Labeled { label: @tr("Game name"); horizontal-stretch: 2; Field { text <=> Up.name; placeholder: @tr("My game"); edited => { Up.edited(); } } }
+                Labeled { label: "App ID"; horizontal-stretch: 1; Field { text <=> Up.app-id; placeholder: "480"; mono: true; edited => { Up.edited(); } } }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                Labeled {
+                    label: @tr("Build note");
+                    hint: @tr("Only you see it, on the Steamworks builds page.");
+                    horizontal-stretch: 2;
+                    Field { text <=> Up.note; placeholder: "v1.0"; edited => { Up.edited(); } }
+                }
+                Labeled {
+                    label: @tr("Beta branch");
+                    hint: @tr("Empty: the build is uploaded but not set live.");
+                    horizontal-stretch: 1;
+                    Field { text <=> Up.branch; placeholder: "beta"; edited => { Up.edited(); } }
+                }
+            } }
+            HorizontalLayout {
+                height: 30px;
+                Heading { text: @tr("Depots"); horizontal-stretch: 1; }
+                Btn { text: @tr("Add depot"); icon: @image-url("icons/plus.svg"); clicked => { Up.add-depot(); } }
+            }
+            if Up.depots.length == 0: Note { text: @tr("A depot is one set of files, usually one per operating system."); }
+            for depot[i] in Up.depots: DepotCard { depot: depot; index: i; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+                padding-top: 8px;
+                if !root.confirm-delete: Btn { quiet: true; danger: true; text: @tr("Delete game"); icon: @image-url("icons/trash.svg"); clicked => { root.confirm-delete = true; } }
+                if root.confirm-delete: Label { text: @tr("Remove this game from the list? Your files stay where they are."); }
+                if root.confirm-delete: Btn { danger: true; text: @tr("Delete"); clicked => { root.confirm-delete = false; Up.delete-game(); } }
+                if root.confirm-delete: Btn { text: @tr("Keep"); clicked => { root.confirm-delete = false; } }
+            }
+        }
+    }
+}
+
+component SettingsTab inherits ScrollView {
+    property <bool> confirm-remove;
+    HorizontalLayout {
+        alignment: center;
+        VerticalLayout {
+            width: min(640px, root.width - 40px);
+            alignment: start;
+            padding-top: 24px;
+            padding-bottom: 28px;
+            spacing: 12px;
+            Card {
+                foldable: false;
+                title: "SteamCMD";
+                HorizontalLayout {
+                    spacing: 8px;
+                    height: 18px;
+                    VerticalLayout { alignment: center; Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Up.steamcmd-ready ? Theme.good : Theme.warn; } }
+                    Text {
+                        text: Up.steamcmd-ready ? (Up.steamcmd-own ? @tr("Using your own copy") : @tr("Installed and managed by this app")) : @tr("Not installed");
+                        color: Theme.text; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1;
+                    }
+                }
+                Text { text: Up.steamcmd-path; color: Theme.faint; font-size: 11px; font-family: Theme.mono; overflow: elide; }
+                if Up.missing-libraries != "": Text { text: Up.missing-libraries; color: Theme.warn; font-size: 12px; wrap: word-wrap; }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    Btn { primary: !Up.steamcmd-ready; enabled: !Up.busy; text: Up.steamcmd-ready ? @tr("Update") : @tr("Install"); icon: @image-url("icons/download.svg"); clicked => { Up.install(); } }
+                    Btn { enabled: !Up.busy; text: @tr("Use my own..."); clicked => { Up.choose-steamcmd(); } }
+                    if Up.steamcmd-own: Btn { enabled: !Up.busy; text: @tr("Back to the managed copy"); clicked => { Up.use-managed(); } }
+                    if Up.steamcmd-ready && !Up.steamcmd-own && !root.confirm-remove: Btn { enabled: !Up.busy; quiet: true; danger: true; text: @tr("Remove"); clicked => { root.confirm-remove = true; } }
+                    if root.confirm-remove: Btn { danger: true; text: @tr("Remove SteamCMD and its saved sign-in"); clicked => { root.confirm-remove = false; Up.remove-steamcmd(); } }
+                    if root.confirm-remove: Btn { text: @tr("Keep"); clicked => { root.confirm-remove = false; } }
+                }
+            }
+            Card {
+                foldable: false;
+                title: @tr("Steam account");
+                Labeled {
+                    label: @tr("Username");
+                    hint: @tr("Use an account with permission to upload builds. The password is asked for when Steam needs it and is never saved.");
+                    Field { text <=> Up.username; edited => { Up.edited(); } }
+                }
+            }
+            Card {
+                foldable: false;
+                title: @tr("Updates");
+                Switch { text: @tr("Check for updates when the app starts"); checked: Up.check-updates; toggled(on) => { Up.check-updates = on; Up.edited(); } }
+                HorizontalLayout {
+                    spacing: 10px;
+                    height: 30px;
+                    Btn { text: @tr("Check now"); clicked => { Up.check-now(); } }
+                    if Up.update-ready: Btn { primary: true; text: @tr("Get the update"); clicked => { Up.get-update(); } }
+                    Label { text: Up.update-text; horizontal-stretch: 1; overflow: elide; }
+                }
+                Note { text: @tr("Version {}", Up.version); font-family: Theme.mono; font-size: 11px; }
+            }
+            if Up.menu-supported: Card {
+                foldable: false;
+                title: @tr("Application menu");
+                HorizontalLayout {
+                    alignment: start;
+                    Btn { text: Up.menu-installed ? @tr("Remove from the application menu") : @tr("Add to the application menu"); clicked => { Up.toggle-menu(); } }
+                }
+            }
+            HorizontalLayout { alignment: start; AboutSlint { width: 160px; height: 60px; } }
+        }
+    }
+}
+
+component LogPanel inherits Rectangle {
+    background: Theme.panel;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.frame;
+    property <length> line: 18px;
+    property <bool> follow: true;
+    property <int> count: Up.log.length;
+    // The bump makes this run again for lines that replace trimmed ones.
+    property <int> bump: Up.log-bump;
+    function stick() { view.content-y = min(0px, view.visible-height - max(view.visible-height, root.count * root.line + 12px)); }
+    changed bump => { if self.follow { self.stick(); } }
+    init => { self.stick(); }
+    changed height => { if self.follow { self.stick(); } }
+    view := ScrollView {
+        content-width: self.visible-width;
+        content-height: max(self.visible-height, root.count * root.line + 12px);
+        scrolled => { root.follow = self.content-y <= self.visible-height - self.content-height + root.line * 1.5; }
+        property <int> first: max(0, floor(-self.content-y / root.line) - 1);
+        // Only the rows on screen exist as elements.
+        for n in ceil(root.height / root.line) + 3: Text {
+            property <int> at: view.first + n;
+            visible: at < root.count;
+            x: 14px;
+            y: 6px + at * root.line;
+            width: view.visible-width - 28px;
+            height: root.line;
+            text: at < root.count ? Up.log[at].text : "";
+            color: at >= root.count ? transparent : Up.log[at].level == 4 ? Theme.bad : Up.log[at].level == 3 ? Theme.warn : Up.log[at].level == 2 ? Theme.good : Up.log[at].level == 1 ? Theme.accent : Theme.soft;
+            font-family: Theme.mono;
+            font-size: 12px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    if root.count == 0: Text { text: @tr("SteamCMD's output appears here."); color: Theme.faint; font-size: 12px; }
+    hidden := TextInput { visible: false; width: 0px; height: 0px; single-line: false; text: Up.log-text; }
+    if root.count > 0: IconBtn {
+        x: parent.width - 48px;
+        y: 8px;
+        icon: @image-url("icons/copy.svg");
+        tip: @tr("Copy log");
+        clicked => { Up.fill-log-text(); hidden.select-all(); hidden.copy(); }
+    }
+}
+
+component ActionBar inherits Rectangle {
+    background: Theme.panel;
+    height: 54px;
+    vertical-stretch: 0;
+    Rectangle { y: 0px; height: 1px; background: Theme.line; }
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 8px;
+        IconBtn { size: 30px; icon: @image-url("icons/terminal.svg"); tip: Up.log-open ? @tr("Hide log") : @tr("Show log"); active: Up.log-open; clicked => { Up.log-open = !Up.log-open; } }
+        if Up.prompt == 0: Text {
+            text: Up.status;
+            color: Up.status-level == 4 ? Theme.bad : Up.status-level == 2 ? Theme.good : Up.status-level == 3 ? Theme.warn : Theme.soft;
+            font-size: 13px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        if Up.prompt > 0: HorizontalLayout {
+            horizontal-stretch: 1;
+            spacing: 8px;
+            Text {
+                text: Up.prompt == 1 ? @tr("Steam password") : Up.prompt == 2 ? @tr("Code from your email") : @tr("Code from the Steam app");
+                color: Theme.accent; font-size: 13px; font-weight: 600; vertical-alignment: center;
+            }
+            answer := Field {
+                width: 300px;
+                password: Up.prompt == 1;
+                text <=> Up.answer;
+                init => { self.focus(); }
+                accepted(t) => { Up.send-answer(t); }
+            }
+            Btn { primary: true; text: @tr("Send"); clicked => { Up.send-answer(Up.answer); } }
+            Rectangle { horizontal-stretch: 100; }
+        }
+        if Up.busy: Btn { text: @tr("Cancel"); icon: @image-url("icons/stop.svg"); clicked => { Up.cancel(); } }
+        if Up.has-build-page && !Up.busy: Btn { text: @tr("Open builds page"); icon: @image-url("icons/link.svg"); clicked => { Up.open-build-page(); } }
+        if !Up.busy: Btn { enabled: Up.current >= 0; text: @tr("Test"); tip: @tr("Runs the whole build without uploading anything"); clicked => { Up.test(); } }
+        if !Up.busy: Btn { enabled: Up.current >= 0; primary: true; text: @tr("Upload to Steam"); icon: @image-url("icons/upload.svg"); clicked => { Up.upload(); } }
+    }
+}
+
+export component UploaderView inherits VerticalLayout {
+    HorizontalLayout {
+        alignment: start;
+        padding: 10px;
+        padding-bottom: 0px;
+        spacing: 6px;
+        Pill { text: @tr("Games"); active: Up.tab == 0; clicked => { Up.tab = 0; } }
+        Pill { text: @tr("Settings"); active: Up.tab == 1; clicked => { Up.tab = 1; } }
+    }
+    if Up.config-error != "": Rectangle {
+        background: #3a2320;
+        vertical-stretch: 0;
+        HorizontalLayout { padding: 10px; padding-left: 16px; Text { text: Up.config-error; color: Theme.bad; font-size: 12px; wrap: word-wrap; } }
+    }
+    Rectangle {
+        vertical-stretch: 1;
+        clip: true;
+        if Up.tab == 0: GamesTab { width: 100%; height: 100%; }
+        if Up.tab == 1: SettingsTab { width: 100%; height: 100%; }
+    }
+    if Up.problems.length > 0: Rectangle {
+        vertical-stretch: 0;
+        background: #332c1c;
+        HorizontalLayout {
+            padding: 12px;
+            padding-left: 16px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 3px;
+                alignment: start;
+                Text { text: @tr("Fix this first"); color: Theme.warn; font-size: 13px; font-weight: 600; }
+                for problem in Up.problems: Text { text: "•  " + problem; color: Theme.text; font-size: 12px; wrap: word-wrap; }
+            }
+        }
+    }
+    if Up.log-open: Rectangle {
+        height: 236px;
+        vertical-stretch: 0;
+        LogPanel { x: 10px; y: 0px; width: parent.width - 20px; height: parent.height - 10px; }
+    }
+    ActionBar { }
+}

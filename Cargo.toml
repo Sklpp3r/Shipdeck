@@ -1,0 +1,57 @@
+[package]
+name = "samovar"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Steam artwork studio and Steam build uploader in one native app"
+license = "MIT"
+repository = "https://github.com/Sklpp3r/Samovar"
+authors = ["Sklpp3r"]
+default-run = "samovar"
+
+[[bin]]
+name = "samovar"
+path = "src/main.rs"
+
+[[bin]]
+name = "samovar-cli"
+path = "src/bin/samovar-cli.rs"
+
+[dependencies]
+slint = { version = "1.19", features = ["unstable-winit-030", "raw-window-handle-06"] }
+anyhow = "1"
+dirs = "6"
+fast_image_resize = "5"
+flate2 = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp"] }
+open = "5"
+portable-pty = "0.9"
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sys-locale = "0.3"
+tar = "0.4"
+ureq = { version = "3", features = ["platform-verifier"] }
+zip = { version = "8", default-features = false, features = ["deflate"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[build-dependencies]
+slint-build = "1.19"
+winresource = "0.1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.dev]
+debug = "line-tables-only"
+
+# Pixel work is unusably slow without optimisation, even while developing.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true

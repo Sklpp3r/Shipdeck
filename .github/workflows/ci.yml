@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - if: runner.os == 'Linux'
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y lib32gcc-s1 libfontconfig1-dev libxkbcommon-dev
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - if: runner.os != 'Windows'
+        continue-on-error: true # needs Steam's servers
+        run: bash .github/smoke.sh target/release/samovar
+      - if: runner.os == 'Windows'
+        run: "! grep -q VCRUNTIME140 target/release/samovar.exe"
+      - if: runner.os == 'Windows'
+        continue-on-error: true # needs Steam's servers
+        run: bash .github/smoke.sh target/release/samovar-cli.exe

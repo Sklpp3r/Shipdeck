@@ -1,0 +1,709 @@
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Btn, IconBtn, Icon, Label, Heading, Note, Field, Labeled, Check, Range, MenuPanel, MenuRow, Rule, Card, Switch, Segments, Link } from "theme.slint";
+import { St, CardItem, LayerItem } from "studio-state.slint";
+
+export component StateDot inherits Rectangle {
+    in property <int> state;
+    width: 7px;
+    height: 7px;
+    border-radius: 3.5px;
+    background: state == 0 ? transparent : state == 1 ? Theme.warn : Theme.good;
+    border-width: state == 0 ? 1px : 0px;
+    border-color: Theme.faint;
+}
+
+export component Checker inherits Image {
+    source: @image-url("icons/checker.svg");
+    image-fit: preserve;
+    horizontal-tiling: repeat;
+    vertical-tiling: repeat;
+}
+
+// ---- left column ------------------------------------------------------------
+
+component LayerRow inherits Rectangle {
+    in property <LayerItem> layer;
+    in property <int> index;
+    in property <length> pitch;
+    property <bool> dragging: false;
+    property <int> target: clamp(round((self.y + touch.mouse-y) / pitch), 0, St.layers.length);
+    out property <length> drop-line: dragging ? target * pitch : -1px;
+    height: pitch - 4px;
+    background: layer.selected ? Theme.tint : touch.has-hover || dragging ? Theme.raised : Theme.window;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: layer.selected ? Theme.accent : Theme.line;
+    opacity: dragging ? 0.55 : 1;
+    accessible-role: list-item;
+    accessible-label: root.layer.name;
+    accessible-action-default => { St.select-layer(root.layer.id); }
+    touch := TouchArea {
+        clicked => { St.want-keys += 1; St.select-layer(root.layer.id); }
+        double-clicked => {
+            St.pending-id = root.layer.id;
+            St.pending-name = root.layer.name;
+            St.dialog = 5;
+        }
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.move && touch.pressed && abs(touch.mouse-y - touch.pressed-y) > 6px { root.dragging = true; }
+            if e.kind == PointerEventKind.cancel { root.dragging = false; }
+            if e.kind == PointerEventKind.up && root.dragging {
+                root.dragging = false;
+                St.move-row(root.index, root.target);
+            }
+        }
+    }
+    HorizontalLayout {
+        padding-left: layer.inside ? 20px : 6px;
+        padding-right: 5px;
+        spacing: 9px;
+        VerticalLayout {
+            alignment: center;
+            if root.layer.is-folder: IconBtn { size: 26px; icon: root.layer.closed ? @image-url("icons/right.svg") : @image-url("icons/down.svg"); clicked => { St.toggle-folder(root.layer.id); } }
+            if !root.layer.is-folder: Rectangle {
+                width: 50px; height: 34px; border-radius: 4px; clip: true;
+                Checker { width: 100%; height: 100%; }
+                Image { source: root.layer.thumb; width: 100%; height: 100%; image-fit: root.layer.kind == 0 ? cover : contain; }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text { text: root.layer.name; color: root.layer.hidden ? Theme.faint : layer.selected ? Theme.accent : Theme.text; font-size: 13px; font-weight: 600; overflow: elide; }
+            Text { text: root.layer.is-folder ? @tr("Folder") : root.layer.kind == 1 ? @tr("Title") : root.layer.kind == 2 ? @tr("Character") : @tr("Background"); color: Theme.faint; font-size: 11px; overflow: elide; }
+        }
+        if root.layer.locked: VerticalLayout { alignment: center; Icon { source: @image-url("icons/lock.svg"); tint: Theme.faint; } }
+        VerticalLayout { alignment: center; IconBtn { size: 26px; icon: @image-url("icons/more.svg"); clicked => { St.select-layer(root.layer.id); menu.show(); } } }
+        VerticalLayout { alignment: center; IconBtn { size: 26px; icon: root.layer.hidden ? @image-url("icons/eye-off.svg") : @image-url("icons/eye.svg"); tip: @tr("Show or hide everywhere"); clicked => { St.toggle-layer(root.layer.id); } } }
+    }
+    menu := PopupWindow {
+        x: root.width - 196px; y: root.height - 4px; width: 190px; height: 4 * 29px + 10px;
+        MenuPanel {
+            MenuRow { text: @tr("Rename"); clicked => { St.pending-id = root.layer.id; St.pending-name = root.layer.name; St.dialog = 5; } }
+            MenuRow { text: @tr("Duplicate"); enabled: !root.layer.is-folder; clicked => { St.duplicate-layer(root.layer.id); } }
+            MenuRow { text: @tr("Move out of the folder"); enabled: root.layer.inside; clicked => { St.move-out(root.layer.id); } }
+            MenuRow { text: @tr("Delete"); danger: true; clicked => { St.remove-layer(root.layer.id); } }
+        }
+    }
+}
+
+component AddBox inherits Rectangle {
+    in property <string> title;
+    in property <string> note;
+    callback clicked;
+    height: 52px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: t.has-hover ? Theme.accent : Theme.edge;
+    background: t.has-hover ? Theme.raised : transparent;
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-action-default => { root.clicked(); }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 10px;
+        spacing: 11px;
+        VerticalLayout { alignment: center; Icon { source: @image-url("icons/plus.svg"); tint: Theme.accent; } }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text { text: root.title; color: Theme.text; font-size: 13px; font-weight: 600; overflow: elide; }
+            Text { text: root.note; color: Theme.faint; font-size: 11px; overflow: elide; }
+        }
+    }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component LayersCard inherits Card {
+    title: @tr("Layers");
+    foldable: false;
+    inset: 9px;
+    property <length> pitch: 54px;
+    property <length> line: -1px;
+    HorizontalLayout {
+        spacing: 6px;
+        Btn { horizontal-stretch: 1; text: @tr("Add layer"); icon: @image-url("icons/plus.svg"); clicked => { St.add-layers(); } }
+        Btn { icon: @image-url("icons/folder-add.svg"); tip: @tr("New folder"); clicked => { St.add-folder(); } }
+    }
+    if St.layers.length > 0: ScrollView {
+        height: min(St.layers.length, 4) * root.pitch + (St.layers.length > 4 ? root.pitch / 2 : 0px);
+        Rectangle {
+            height: St.layers.length * root.pitch;
+            for layer[i] in St.layers: LayerRow {
+                layer: layer;
+                index: i;
+                pitch: root.pitch;
+                x: 0px;
+                y: i * root.pitch;
+                width: parent.width;
+                changed drop-line => { root.line = self.drop-line; }
+            }
+            if root.line >= 0px: Rectangle { y: max(0px, root.line - 3px); height: 2px; background: Theme.accent; }
+        }
+    }
+    if !St.has-title: AddBox { title: @tr("Add your title"); note: @tr("PNG with a transparent background"); clicked => { St.add-title(); } }
+    if !St.has-art && St.games == 1: AddBox { title: @tr("Add your background"); note: @tr("Art without any text"); clicked => { St.add-art(); } }
+}
+
+component BundleCard inherits Card {
+    title: @tr("Games in the bundle");
+    inset: 9px;
+    for game[i] in St.bundle-slots: Rectangle {
+        height: 46px;
+        background: Theme.window;
+        border-radius: 7px;
+        border-width: 1px;
+        border-color: Theme.line;
+        HorizontalLayout {
+            padding: 6px;
+            spacing: 9px;
+            Rectangle { width: 50px; border-radius: 4px; clip: true; background: Theme.raised; Image { source: game.thumb; width: 100%; height: 100%; image-fit: cover; } }
+            Text { text: game.filled ? game.name : game.label; color: game.filled ? Theme.text : Theme.faint; font-size: 12px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+            IconBtn { size: 32px; icon: @image-url("icons/upload.svg"); tip: @tr("Choose this game's art"); clicked => { St.fill-panel(i); } }
+            IconBtn { size: 32px; icon: @image-url("icons/link.svg"); tip: @tr("Take the art from a Steam page"); clicked => { ask.show(); } }
+        }
+        ask := PopupWindow {
+            x: 0px; y: 48px; width: 280px; height: 42px;
+            close-policy: close-on-click-outside;
+            MenuPanel { Field { placeholder: @tr("Steam link or App ID"); accepted(t) => { St.fill-panel-link(i, t); ask.close(); } } }
+        }
+    }
+}
+
+component Slide inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> value;
+    height: 26px;
+    spacing: 10px;
+    Text { width: 62px; text: root.text; color: Theme.text; font-size: 13px; vertical-alignment: center; }
+    @children
+    Text { width: 44px; text: root.value; color: Theme.soft; font-size: 12px; font-family: Theme.mono; horizontal-alignment: right; vertical-alignment: center; }
+}
+
+component PositionCard inherits Card {
+    property <bool> one: St.view == 3;
+    title: @tr("Position");
+    note: one ? @tr("Only this image") : @tr("All {} images", St.layer.images);
+    if !root.one && St.layer.kind == 0: HorizontalLayout {
+        height: 20px;
+        Text { text: @tr("Keep in view"); color: Theme.text; font-size: 13px; font-weight: 500; vertical-alignment: center; horizontal-stretch: 1; }
+    }
+    if !root.one && St.layer.kind == 0: Rectangle {
+        height: 132px;
+        pic := Rectangle {
+            property <length> room: 268px;
+            width: min(room, 132px * St.layer.ratio);
+            height: self.width / St.layer.ratio;
+            border-radius: 5px;
+            clip: true;
+            Image { source: St.layer.image; width: 100%; height: 100%; image-fit: fill; }
+            Rectangle {
+                width: 46px; height: 46px; border-radius: 23px;
+                x: St.layer.focus-x * parent.width - self.width / 2;
+                y: St.layer.focus-y * parent.height - self.height / 2;
+                border-width: 3px; border-color: Theme.accent;
+                drop-shadow-blur: 6px; drop-shadow-color: black;
+                Rectangle { width: 5px; height: 5px; border-radius: 2.5px; background: white; }
+            }
+            focus-touch := TouchArea {
+                mouse-cursor: crosshair;
+                function pick() { St.set-focus(clamp(self.mouse-x / self.width, 0, 1), clamp(self.mouse-y / self.height, 0, 1)); }
+                pointer-event(e) => { if e.kind == PointerEventKind.down && e.button == PointerEventButton.left { self.pick(); } }
+                moved => { if self.pressed { self.pick(); } }
+            }
+        }
+    }
+    if !root.one && St.layer.kind == 0: Note { text: @tr("Put the ring on what every image should show."); font-size: 11px; }
+    Slide {
+        text: @tr("Size"); value: St.layer.size-text;
+        VerticalLayout { alignment: center; horizontal-stretch: 1; Range { centred: true; minimum: -1; maximum: 1; enabled: St.layer.can-place; value <=> St.size-knob; moved(v) => { St.set-size(v); } } }
+    }
+    Slide {
+        text: @tr("Rotate"); value: St.layer.turn-text;
+        VerticalLayout { alignment: center; horizontal-stretch: 1; Range { centred: true; minimum: -180; maximum: 180; enabled: St.layer.can-place; value <=> St.turn-knob; moved(v) => { St.set-turn(v); } } }
+    }
+    HorizontalLayout {
+        spacing: 6px;
+        Btn { horizontal-stretch: 1; preferred-width: 0px; enabled: St.layer.can-place; text: @tr("Fit"); tip: @tr("Show the whole layer"); clicked => { St.place-layer(0); } }
+        Btn { horizontal-stretch: 1; preferred-width: 0px; enabled: St.layer.can-place; text: @tr("Fill"); tip: @tr("Cover the image without gaps"); clicked => { St.place-layer(1); } }
+        Btn { horizontal-stretch: 1; preferred-width: 0px; enabled: St.layer.can-place; text: @tr("Centre"); clicked => { St.place-layer(2); } }
+    }
+    if St.copy-from != "": Btn { text: @tr("Copy from {} to all", St.copy-from); enabled: St.layer.can-place; clicked => { St.copy-to-all(); } }
+    HorizontalLayout { alignment: end; height: 18px; Link { text: @tr("Reset position"); clicked => { St.reset-layer(); } } }
+}
+
+component LookCard inherits Card {
+    title: @tr("Look");
+    note: @tr("Same in all images");
+    Slide {
+        text: @tr("Opacity"); value: round(St.opacity-knob * 100) + "%";
+        VerticalLayout { alignment: center; horizontal-stretch: 1; Range { minimum: 0; maximum: 1; value <=> St.opacity-knob; moved(v) => { St.set-opacity(v); } } }
+    }
+    Switch { text: @tr("Flip left to right"); checked: St.layer.flip; toggled(on) => { St.set-flag(2, on); } }
+    Switch { text: @tr("Sharp pixels"); checked: St.layer.sharp; toggled(on) => { St.set-flag(3, on); } }
+}
+
+component DetailCard inherits Card {
+    title: St.layer.is-folder ? @tr("Folder") : @tr("Layer");
+    note: @tr("Same in all images");
+    Field { text <=> St.layer-name; placeholder: @tr("Name"); edited(t) => { St.rename-layer(St.layer.id, t); } }
+    if !St.layer.is-folder: Segments {
+        options: [@tr("Background"), @tr("Title"), @tr("Character")];
+        current: St.layer.kind;
+        picked(i) => { St.set-kind(i); }
+    }
+    if !St.layer.is-folder: Switch { text: @tr("Locked"); note: @tr("Cannot be moved by accident"); checked: St.layer.locked; toggled(on) => { St.set-flag(0, on); } }
+    Switch { text: @tr("Hide in all images"); checked: St.layer.hidden; toggled(on) => { St.set-flag(1, on); } }
+    if !St.layer.is-folder: HorizontalLayout {
+        spacing: 6px;
+        Btn { horizontal-stretch: 1; preferred-width: 0px; text: @tr("To front"); clicked => { St.layer-edge(true); } }
+        Btn { horizontal-stretch: 1; preferred-width: 0px; text: @tr("To back"); clicked => { St.layer-edge(false); } }
+    }
+    HorizontalLayout {
+        spacing: 6px;
+        if !St.layer.is-folder: Btn { horizontal-stretch: 1; preferred-width: 0px; text: @tr("Duplicate"); clicked => { St.duplicate-layer(St.layer.id); } }
+        Btn { horizontal-stretch: 1; preferred-width: 0px; danger: true; text: St.layer.is-folder ? @tr("Ungroup") : @tr("Delete"); clicked => { St.remove-layer(St.layer.id); } }
+    }
+}
+
+component LeftColumn inherits VerticalLayout {
+    width: 306px;
+    spacing: 10px;
+    LayersCard { }
+    ScrollView {
+        vertical-stretch: 1;
+        VerticalLayout {
+            alignment: start;
+            spacing: 10px;
+            padding-right: St.has-layer || St.games > 1 ? 8px : 0px;
+            if St.games > 1: BundleCard { }
+            if St.has-layer && !St.layer.is-folder && St.slot != "logo-on-hero": PositionCard { }
+            if St.has-layer && !St.layer.is-folder: LookCard { }
+            if St.has-layer: DetailCard { }
+            if !St.has-layer && St.layers.length > 0: Card { foldable: false; Note { text: @tr("Select a layer to change its position and look."); } }
+        }
+    }
+}
+
+// ---- top bar ------------------------------------------------------------------
+
+component Toggle inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked;
+    height: 32px;
+    horizontal-stretch: 0;
+    min-width: label.preferred-width + 22px;
+    border-radius: Theme.radius;
+    border-width: 1px;
+    border-color: on ? Theme.accent : t.has-hover ? Theme.edge : transparent;
+    background: on ? Theme.tint : transparent;
+    accessible-role: switch;
+    accessible-label: root.text;
+    accessible-checked: root.on;
+    accessible-action-default => { root.clicked(); }
+    label := Text { text: root.text; color: root.on ? Theme.accent : Theme.soft; font-size: 13px; font-weight: root.on ? 600 : 500; }
+    t := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component Toolbar inherits Rectangle {
+    height: 50px;
+    vertical-stretch: 0;
+    background: Theme.panel;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.frame;
+    property <bool> wide: root.width > 1060px;
+    property <bool> narrow: root.width < 1000px;
+    property <bool> tiny: root.width < 820px;
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: parent.height;
+        padding: 9px;
+        spacing: 8px;
+        VerticalLayout { alignment: center; IconBtn { size: 32px; icon: @image-url("icons/undo.svg"); tip: @tr("Undo") + "  Ctrl+Z"; enabled: St.can-undo; clicked => { St.undo(); } } }
+        VerticalLayout { alignment: center; IconBtn { size: 32px; icon: @image-url("icons/redo.svg"); tip: @tr("Redo") + "  Ctrl+Shift+Z"; enabled: St.can-redo; clicked => { St.redo(); } } }
+        VerticalLayout { alignment: center; Rule { upright: true; } }
+        if root.wide: Label { text: @tr("Make"); }
+        Rectangle {
+            horizontal-stretch: 0;
+            HorizontalLayout { Btn { height: 32px; menu: true; text: St.games == 1 ? @tr("Single game") : @tr("Bundle of {}", St.games); clicked => { modes.show(); } } }
+            modes := PopupWindow {
+                y: 36px; width: 170px; height: 6 * 29px + 10px;
+                MenuPanel {
+                    MenuRow { text: @tr("Single game"); checked: St.games == 1; clicked => { St.set-games(1); } }
+                    for n in 5: MenuRow { text: @tr("Bundle of {}", n + 2); checked: St.games == n + 2; clicked => { St.set-games(n + 2); } }
+                }
+            }
+        }
+        Btn { height: 32px; text: root.narrow ? "" : @tr("Add a size"); tip: root.narrow ? @tr("Add a size") : ""; icon: @image-url("icons/plus.svg"); clicked => { St.dialog = 1; } }
+        VerticalLayout { alignment: center; Rule { upright: true; } }
+        if root.wide: Label { text: @tr("Scaling"); }
+        Rectangle {
+            horizontal-stretch: 0;
+            HorizontalLayout { Btn { height: 32px; menu: true; tip: @tr("How images are resized"); text: St.quality == 0 ? @tr("High quality") : St.quality == 1 ? @tr("Medium") : St.quality == 2 ? @tr("Low") : @tr("Pixel art"); clicked => { scaling.show(); } } }
+            scaling := PopupWindow {
+                y: 36px; width: 170px; height: 4 * 29px + 10px;
+                MenuPanel { for name[i] in [@tr("High quality"), @tr("Medium"), @tr("Low"), @tr("Pixel art")]: MenuRow { text: name; checked: St.quality == i; clicked => { St.set-quality(i); } } }
+            }
+        }
+        VerticalLayout { alignment: center; Rule { upright: true; } }
+        Toggle { text: @tr("Steam overlays"); on: St.show-zones; clicked => { St.show-zones = !St.show-zones; St.zoomed(); } }
+        Toggle { text: @tr("Handles"); on: St.show-handles; clicked => { St.show-handles = !St.show-handles; } }
+        if St.view == 2 && !root.tiny: VerticalLayout { alignment: center; Rule { upright: true; } }
+        if St.view == 2 && root.wide: Label { text: @tr("Zoom"); }
+        if St.view == 2 && !root.tiny: VerticalLayout { width: root.wide ? 120px : 80px; alignment: center; Range { minimum: 50; maximum: 220; value <=> St.zoom; moved => { St.zoomed(); } } }
+        if St.view == 2 && !root.tiny: Text { width: 42px; text: round(St.zoom) + "%"; color: Theme.soft; font-size: 12px; font-family: Theme.mono; vertical-alignment: center; }
+        Rectangle { horizontal-stretch: 1; }
+        if St.games == 1: Btn { height: 32px; enabled: St.has-title; icon: @image-url("icons/title.svg"); text: root.narrow ? "" : @tr("Logo position"); tip: @tr("Where the logo sits on the library hero"); clicked => { St.open-slot("logo-on-hero"); } }
+        VerticalLayout { alignment: center; IconBtn { size: 32px; icon: @image-url("icons/keys.svg"); tip: @tr("Shortcuts"); clicked => { St.dialog = 2; } } }
+    }
+}
+
+// ---- overview -------------------------------------------------------------------
+
+component BoardCard inherits Rectangle {
+    in property <CardItem> card;
+    property <bool> active: St.active == card.key;
+    property <bool> roomy: card.w > 285px;
+    x: card.x;
+    y: card.y;
+    width: (card.group == 3 ? max(card.w, 190px) : card.w) + 16px;
+    height: card.h + 70px;
+    background: Theme.panel;
+    border-radius: 9px;
+    border-width: active ? 2px : 1px;
+    border-color: active ? Theme.accent : hover.has-hover ? Theme.edge : Theme.frame;
+    accessible-role: groupbox;
+    accessible-label: root.card.name;
+    hover := TouchArea { }
+    pic := Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: 8px;
+        width: root.card.w;
+        height: root.card.h;
+        border-radius: 4px;
+        clip: true;
+        background: Theme.window;
+        if root.card.state > 0: Checker { width: 100%; height: 100%; }
+        if root.card.state > 0: Image { source: root.card.image; width: 100%; height: 100%; image-fit: fill; }
+        for zone in root.card.zones: Rectangle {
+            x: zone.x * parent.width; y: zone.y * parent.height; width: zone.w * parent.width; height: zone.h * parent.height;
+            background: zone.keep ? transparent : #ff5a4a55;
+            border-width: 1px;
+            border-color: zone.keep ? Theme.good : #ff8a7c;
+        }
+        if root.active && St.guide-x >= 0px: Rectangle { x: St.guide-x; width: 1px; height: 100%; background: Theme.accent; }
+        if root.active && St.guide-y >= 0px: Rectangle { y: St.guide-y; height: 1px; width: 100%; background: Theme.accent; }
+        if root.active && St.has-selection && St.show-handles: Path {
+            x: 0px; y: 0px; width: 100%; height: 100%;
+            viewbox-width: self.width / 1px; viewbox-height: self.height / 1px;
+            commands: St.outline;
+            stroke: Theme.accent;
+            stroke-width: 1.5px;
+        }
+        if root.active && St.has-selection && St.show-handles: Rectangle {
+            for handle[i] in St.handles: Rectangle {
+                x: handle.x - self.width / 2; y: handle.y - self.height / 2;
+                width: i == 8 ? 11px : 8px; height: self.width;
+                border-radius: i == 8 ? 5.5px : 2px;
+                background: i == 8 ? Theme.accent : white;
+                border-width: 1px;
+                border-color: #000000a0;
+            }
+        }
+        if root.card.state == 0: Rectangle {
+            border-width: 1px; border-color: Theme.edge; border-radius: 4px;
+            Text { width: 100%; text: @tr("Nothing here yet"); color: Theme.faint; font-size: 12px; horizontal-alignment: center; overflow: elide; }
+        }
+        touch := TouchArea {
+            mouse-cursor: root.card.state == 0 ? pointer : root.active && St.cursor == 2 ? grab : root.active && St.cursor == 3 ? ew-resize : root.active && St.cursor == 4 ? ns-resize : root.active && St.cursor == 5 ? nwse-resize : root.active && St.cursor == 6 ? nesw-resize : root.card.state == 2 ? move : default;
+            double-clicked => { St.open-slot(root.card.key); }
+            clicked => { if root.card.state == 0 { St.open-slot(root.card.key); } }
+            pointer-event(e) => {
+                if e.button != PointerEventButton.left && e.kind != PointerEventKind.move && e.kind != PointerEventKind.cancel { return; }
+                if e.kind == PointerEventKind.down { St.want-keys += 1; }
+                St.card-pointer(root.card.key, e.kind == PointerEventKind.down ? 0 : e.kind == PointerEventKind.move ? 1 : e.kind == PointerEventKind.up ? 2 : 3,
+                    self.mouse-x, self.mouse-y, self.width, self.height, e.modifiers.control, e.modifiers.alt, e.modifiers.shift);
+            }
+            scroll-event(e) => {
+                // Only the image being arranged takes the wheel; elsewhere it scrolls the page.
+                if root.active && St.has-selection {
+                    St.wheel((e.delta-x + e.delta-y) / 1px, e.modifiers.shift);
+                    return accept;
+                }
+                return reject;
+            }
+        }
+    }
+    HorizontalLayout {
+        x: 9px;
+        y: root.card.h + 15px;
+        width: parent.width - 18px;
+        height: 28px;
+        spacing: 4px;
+        Text { text: root.card.name; color: Theme.text; font-size: 13px; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+        if root.roomy && root.card.state > 0: Btn { height: 27px; text: "PNG"; tip: @tr("Save this image"); clicked => { St.save-png(root.card.key); } }
+        VerticalLayout { alignment: center; IconBtn { size: 26px; icon: @image-url("icons/more.svg"); clicked => { more.show(); } } }
+        Btn { height: 27px; text: root.card.state == 0 ? @tr("Add") : @tr("Edit"); clicked => { St.open-slot(root.card.key); } }
+    }
+    HorizontalLayout {
+        x: 9px;
+        y: root.card.h + 45px;
+        width: parent.width - 18px;
+        height: 18px;
+        spacing: 6px;
+        if root.card.state == 1: VerticalLayout { alignment: center; StateDot { state: 1; } }
+        Text {
+            text: root.card.warning != "" ? root.card.warning : root.card.state == 1 ? @tr("Live on Steam") : root.card.state == 3 ? @tr("Finished file") : root.card.place;
+            color: root.card.warning != "" ? Theme.bad : root.card.state == 1 ? Theme.warn : Theme.faint;
+            font-size: 12px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1;
+        }
+        Text { text: root.card.dims; color: Theme.soft; font-size: 11px; font-family: Theme.mono; vertical-alignment: center; }
+    }
+    more := PopupWindow {
+        x: max(0px, root.width - 226px); y: root.card.h + 44px; width: 226px; height: 5 * 29px + 10px;
+        MenuPanel {
+            MenuRow { text: @tr("Open in the editor"); clicked => { St.open-slot(root.card.key); } }
+            MenuRow { text: @tr("Save PNG..."); enabled: root.card.state > 0; clicked => { St.save-png(root.card.key); } }
+            MenuRow { text: root.card.state == 3 ? @tr("Stop using the finished file") : @tr("Use a finished file..."); clicked => { if root.card.state == 3 { St.drop-file(root.card.key); } else { St.use-file(root.card.key); } } }
+            MenuRow { text: @tr("Replace with layers"); enabled: root.card.state == 1; clicked => { St.replace-live(root.card.key); } }
+            MenuRow { text: @tr("Valve's rules"); clicked => { St.open-rules(); } }
+        }
+    }
+}
+
+component Board inherits VerticalLayout {
+    spacing: 8px;
+    HorizontalLayout {
+        vertical-stretch: 0;
+        padding-left: 4px;
+        spacing: 10px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            Text { text: @tr("All images"); color: Theme.text; font-size: 20px; font-weight: 700; }
+            Text { text: @tr("Drag a layer to move it in one image. Click it and use the wheel to resize. The panel on the left changes them all."); color: Theme.soft; font-size: 12px; overflow: elide; }
+        }
+        if St.has-live: VerticalLayout { alignment: center; Btn { text: @tr("Replace live images with layers"); enabled: St.has-art || St.has-title; clicked => { St.replace-all-live(); } } }
+        if St.touched > 0: VerticalLayout { alignment: center; Btn { text: @tr("Undo my changes to {} images", St.touched); clicked => { St.undo-touched(); } } }
+    }
+    ScrollView {
+        vertical-stretch: 1;
+        property <length> room-w: self.visible-width;
+        property <length> room-h: self.visible-height;
+        changed room-w => { St.board-area(self.room-w - 14px, self.room-h - 4px); }
+        changed room-h => { St.board-area(self.room-w - 14px, self.room-h - 4px); }
+        init => { St.board-area(self.room-w - 14px, self.room-h - 4px); }
+        content-width: max(self.visible-width, St.board-w + 14px);
+        content-height: max(self.visible-height, St.board-h + 4px);
+        Rectangle {
+            x: max(2px, (parent.content-width - 12px - St.board-w) / 2);
+            y: 0px;
+            width: St.board-w;
+            height: St.board-h;
+            for title in St.titles: Text { x: title.x + 2px; y: title.y; height: 26px; text: title.text; color: Theme.soft; font-size: 13px; font-weight: 600; vertical-alignment: center; }
+            for card in St.cards: BoardCard { visible: card.group != 4; card: card; }
+        }
+    }
+}
+
+// ---- one image --------------------------------------------------------------------
+
+component Canvas inherits Rectangle {
+    background: Theme.panel;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.frame;
+    clip: true;
+    property <length> room-w: max(40px, root.width - 72px);
+    property <length> room-h: max(40px, root.height - 72px);
+    property <length> cw: min(room-w, room-h * St.slot-ratio);
+    property <length> ch: cw / St.slot-ratio;
+    changed cw => { St.canvas-area(self.cw, self.ch); }
+    changed ch => { St.canvas-area(self.cw, self.ch); }
+    init => { St.canvas-area(self.cw, self.ch); }
+    frame := Rectangle {
+        x: (root.width - self.width) / 2;
+        y: (root.height - self.height) / 2;
+        width: root.cw;
+        height: root.ch;
+        Checker { x: 0px; y: 0px; width: 100%; height: 100%; }
+        Image { x: 0px; y: 0px; source: St.canvas; width: 100%; height: 100%; image-fit: fill; }
+        if St.show-zones: Rectangle {
+            for zone in St.zones: Rectangle {
+                x: zone.x * parent.width; y: zone.y * parent.height; width: zone.w * parent.width; height: zone.h * parent.height;
+                background: zone.keep ? transparent : #ff5a4a55;
+                border-width: 1px;
+                border-color: zone.keep ? Theme.good : #ff8a7c;
+                Text { x: 6px; y: 4px; text: zone.label; color: white; font-size: 11px; font-weight: 600; stroke: #000000c0; stroke-width: 2px; stroke-style: outside; }
+            }
+        }
+        if St.guide-x >= 0px: Rectangle { x: St.guide-x; width: 1px; height: 100%; background: Theme.accent; }
+        if St.guide-y >= 0px: Rectangle { y: St.guide-y; height: 1px; width: 100%; background: Theme.accent; }
+        if St.has-selection && St.show-handles: Path {
+            // As large as the whole canvas area, because layers often reach past the image.
+            x: -frame.x; y: -frame.y; width: root.width; height: root.height;
+            viewbox-x: -frame.x / 1px; viewbox-y: -frame.y / 1px;
+            viewbox-width: self.width / 1px; viewbox-height: self.height / 1px;
+            commands: St.outline;
+            stroke: Theme.accent;
+            stroke-width: 1.5px;
+        }
+        if St.has-selection && St.show-handles: Rectangle {
+            for handle[i] in St.handles: Rectangle {
+                x: handle.x - self.width / 2; y: handle.y - self.height / 2;
+                width: i == 8 ? 12px : 9px; height: self.width;
+                border-radius: i == 8 ? 6px : 2px;
+                background: i == 8 ? Theme.accent : white;
+                border-width: 1px;
+                border-color: #000000a0;
+            }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: St.cursor == 1 ? move : St.cursor == 2 ? grab : St.cursor == 3 ? ew-resize : St.cursor == 4 ? ns-resize : St.cursor == 5 ? nwse-resize : St.cursor == 6 ? nesw-resize : default;
+        pointer-event(e) => {
+            if e.kind == PointerEventKind.down && e.button != PointerEventButton.left { return; }
+            if e.kind == PointerEventKind.up && e.button != PointerEventButton.left { return; }
+            if e.kind == PointerEventKind.down { St.want-keys += 1; }
+            St.pointer(e.kind == PointerEventKind.down ? 0 : e.kind == PointerEventKind.move ? 1 : e.kind == PointerEventKind.up ? 2 : 3,
+                self.mouse-x - frame.x, self.mouse-y - frame.y, e.modifiers.control, e.modifiers.alt, e.modifiers.shift);
+        }
+        scroll-event(e) => {
+            St.wheel((e.delta-x + e.delta-y) / 1px, e.modifiers.shift);
+            return accept;
+        }
+    }
+    if St.slot-state == 0: VerticalLayout {
+        alignment: center;
+        Text { text: @tr("Nothing here yet. Add a layer or drop a file on the window."); color: Theme.soft; font-size: 13px; horizontal-alignment: center; }
+    }
+    if St.readout != "": Rectangle {
+        x: 12px; y: parent.height - 34px; height: 22px; width: r.preferred-width + 16px;
+        background: #000000a0; border-radius: 4px;
+        r := Text { text: St.readout; color: Theme.text; font-size: 11px; font-family: Theme.mono; }
+    }
+}
+
+component Inspector inherits ScrollView {
+    width: 330px;
+    VerticalLayout {
+        alignment: start;
+        spacing: 10px;
+        padding-right: 8px;
+        Card {
+            foldable: false;
+            VerticalLayout {
+                spacing: 3px;
+                Text { text: St.slot-name; color: Theme.text; font-size: 17px; font-weight: 700; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 7px;
+                    VerticalLayout { alignment: center; StateDot { state: St.slot-state; } }
+                    Text { text: St.slot-dims; color: Theme.soft; font-size: 12px; font-family: Theme.mono; horizontal-stretch: 1; }
+                }
+                if St.slot-warning != "": Text { text: St.slot-warning; color: Theme.bad; font-size: 12px; wrap: word-wrap; }
+            }
+            if St.slot != "logo-on-hero": VerticalLayout {
+                spacing: 7px;
+                Btn { primary: true; height: 34px; enabled: St.slot-exportable; text: @tr("Save PNG..."); icon: @image-url("icons/download.svg"); clicked => { St.save-png(St.slot); } }
+                if St.slot-state == 1: Btn { text: @tr("Replace the live image with layers"); clicked => { St.replace-live(St.slot); } }
+                if St.slot-state == 2 && St.slot-has-live: Btn { text: @tr("Back to the live image"); clicked => { St.show-live(St.slot); } }
+                if St.slot-state != 3: Btn { text: @tr("Use a finished file..."); icon: @image-url("icons/upload.svg"); clicked => { St.use-file(St.slot); } }
+                if St.slot-state == 3: Btn { text: @tr("Stop using the finished file"); clicked => { St.drop-file(St.slot); } }
+                if St.slot-custom: Btn { danger: true; text: @tr("Remove this size"); icon: @image-url("icons/trash.svg"); clicked => { St.remove-custom(); } }
+            }
+            if St.slot == "logo-on-hero": VerticalLayout {
+                spacing: 8px;
+                Note { text: @tr("Steam pins the logo to one of four places. Pick one or drag the logo near it, and resize it with the wheel. Then choose the same place in Steamworks."); }
+                HorizontalLayout { spacing: 6px; Btn { horizontal-stretch: 1; preferred-width: 0px; text: @tr("Bottom left"); clicked => { St.pin-logo(0); } } Btn { horizontal-stretch: 1; preferred-width: 0px; text: @tr("Top centre"); clicked => { St.pin-logo(1); } } }
+                HorizontalLayout { spacing: 6px; Btn { horizontal-stretch: 1; preferred-width: 0px; text: @tr("Centre"); clicked => { St.pin-logo(2); } } Btn { horizontal-stretch: 1; preferred-width: 0px; text: @tr("Bottom centre"); clicked => { St.pin-logo(3); } } }
+                Btn { text: @tr("Reset"); clicked => { St.reset-placement(); } }
+            }
+        }
+        if St.slot-layers.length > 0 && (St.slot-state == 2 || St.slot-state == 0): Card {
+            title: @tr("In this image");
+            for layer in St.slot-layers: Check { text: layer.name; checked: layer.on; toggled(on) => { St.toggle-slot-layer(layer.id, on); } }
+            HorizontalLayout { alignment: end; height: 18px; Link { text: @tr("Reset this image"); clicked => { St.reset-placement(); } } }
+        }
+        if St.shown.length > 0 && St.slot-state > 0: Card {
+            title: @tr("At real size");
+            for item in St.shown: VerticalLayout {
+                spacing: 4px;
+                alignment: start;
+                HorizontalLayout { alignment: start; Image { source: item.image; width: min(item.w * 1px, 292px); height: self.width * item.h / item.w; } }
+                Text { text: item.label + "  " + item.dims; color: Theme.faint; font-size: 11px; }
+            }
+            if St.slot-tab != "": Btn { text: @tr("See it on a Steam page"); clicked => { St.set-tab(St.slot-tab); St.go(4); } }
+        }
+        if St.slot-rule != "": Card {
+            title: @tr("Valve's rules");
+            Text { text: St.slot-rule; color: Theme.soft; font-size: 12px; wrap: word-wrap; }
+            HorizontalLayout { alignment: start; height: 18px; Link { text: @tr("Full rules"); clicked => { St.open-rules(); } } }
+        }
+    }
+}
+
+component Strip inherits Rectangle {
+    height: 86px;
+    vertical-stretch: 0;
+    background: Theme.panel;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: Theme.frame;
+    ScrollView {
+        x: 1px;
+        y: 1px;
+        width: parent.width - 2px;
+        height: parent.height - 2px;
+        HorizontalLayout {
+            alignment: start;
+            padding: 8px;
+            spacing: 5px;
+            for card in St.cards: Rectangle {
+                width: max(68px, min(108px, 42px * card.ratio + 10px));
+                border-radius: 6px;
+                background: card.key == St.slot ? Theme.tint : t.has-hover ? Theme.raised : Theme.window;
+                border-width: 1px;
+                border-color: card.key == St.slot ? Theme.accent : Theme.line;
+                accessible-role: tab;
+                accessible-label: card.name;
+                accessible-action-default => { St.open-slot(card.key); }
+                Image { x: 5px; y: 5px; width: parent.width - 10px; height: 40px; source: card.image; image-fit: contain; }
+                Text { x: 4px; y: 49px; width: parent.width - 8px; text: card.name; color: card.key == St.slot ? Theme.text : Theme.faint; font-size: 10px; horizontal-alignment: center; overflow: elide; }
+                t := TouchArea { mouse-cursor: pointer; clicked => { St.open-slot(card.key); } }
+            }
+        }
+    }
+}
+
+export component ImagesView inherits HorizontalLayout {
+    padding: 10px;
+    spacing: 12px;
+    LeftColumn { }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 10px;
+        Toolbar { }
+        if St.view == 2: Board { vertical-stretch: 1; }
+        if St.view == 3: HorizontalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 10px;
+                Rectangle {
+                    vertical-stretch: 1;
+                    Canvas { width: 100%; height: 100%; }
+                    Btn { x: 12px; y: 12px; width: self.preferred-width; text: @tr("All images"); icon: @image-url("icons/left.svg"); clicked => { St.go(2); } }
+                }
+                Strip { }
+            }
+            Inspector { }
+        }
+    }
+}

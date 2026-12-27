@@ -1,0 +1,1379 @@
+msgid ""
+msgstr "Language: tr\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Artwork Studio"
+msgstr "Görsel Stüdyosu"
+
+msgid "Build Uploader"
+msgstr "Build Yükleyici"
+
+msgid "Minimize"
+msgstr "Küçült"
+
+msgid "Maximize"
+msgstr "Büyüt"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Drop to add"
+msgstr "Eklemek için bırak"
+
+msgid "Folder"
+msgstr "Klasör"
+
+msgid "Title"
+msgstr "Başlık"
+
+msgid "Character"
+msgstr "Karakter"
+
+msgid "Background"
+msgstr "Arka plan"
+
+msgid "Show or hide everywhere"
+msgstr "Her yerde göster veya gizle"
+
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
+msgid "Duplicate"
+msgstr "Çoğalt"
+
+msgid "Move out of the folder"
+msgstr "Klasörden çıkar"
+
+msgid "Delete"
+msgstr "Sil"
+
+msgid "Layers"
+msgstr "Katmanlar"
+
+msgid "Add layer"
+msgstr "Katman ekle"
+
+msgid "New folder"
+msgstr "Yeni klasör"
+
+msgid "Add your title"
+msgstr "Başlığını ekle"
+
+msgid "PNG with a transparent background"
+msgstr "Arka planı saydam PNG"
+
+msgid "Add your background"
+msgstr "Arka planını ekle"
+
+msgid "Art without any text"
+msgstr "Üzerinde yazı olmayan görsel"
+
+msgid "Games in the bundle"
+msgstr "Paketteki oyunlar"
+
+msgid "Choose this game's art"
+msgstr "Bu oyunun görselini seç"
+
+msgid "Take the art from a Steam page"
+msgstr "Görseli Steam sayfasından al"
+
+msgid "Steam link or App ID"
+msgstr "Steam bağlantısı veya App ID"
+
+msgid "Position"
+msgstr "Konum"
+
+msgid "Only this image"
+msgstr "Sadece bu görsel"
+
+msgid "All {} images"
+msgstr "{} görselin hepsi"
+
+msgid "Keep in view"
+msgstr "Görünür kalsın"
+
+msgid "Put the ring on what every image should show."
+msgstr "Halkayı her görselde görünmesini istediğin yere koy."
+
+msgid "Size"
+msgstr "Boyut"
+
+msgid "Rotate"
+msgstr "Döndür"
+
+msgid "Fit"
+msgstr "Sığdır"
+
+msgid "Show the whole layer"
+msgstr "Katmanın tamamını göster"
+
+msgid "Fill"
+msgstr "Doldur"
+
+msgid "Cover the image without gaps"
+msgstr "Boşluk bırakmadan kapla"
+
+msgid "Centre"
+msgstr "Orta"
+
+msgid "Copy from {} to all"
+msgstr "Hepsine kopyala: {}"
+
+msgid "Reset position"
+msgstr "Konumu sıfırla"
+
+msgid "Look"
+msgstr "Görünüm"
+
+msgid "Same in all images"
+msgstr "Tüm görsellerde aynı"
+
+msgid "Opacity"
+msgstr "Opaklık"
+
+msgid "Flip left to right"
+msgstr "Yatay çevir"
+
+msgid "Sharp pixels"
+msgstr "Keskin pikseller"
+
+msgid "Layer"
+msgstr "Katman"
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Locked"
+msgstr "Kilitli"
+
+msgid "Cannot be moved by accident"
+msgstr "Yanlışlıkla taşınamaz"
+
+msgid "Hide in all images"
+msgstr "Tüm görsellerde gizle"
+
+msgid "To front"
+msgstr "Öne al"
+
+msgid "To back"
+msgstr "Arkaya al"
+
+msgid "Ungroup"
+msgstr "Klasörü çöz"
+
+msgid "Select a layer to change its position and look."
+msgstr "Konumunu ve görünümünü değiştirmek için bir katman seç."
+
+msgid "Undo"
+msgstr "Geri al"
+
+msgid "Redo"
+msgstr "İleri al"
+
+msgid "Make"
+msgstr "Çıktı"
+
+msgid "Single game"
+msgstr "Tek oyun"
+
+msgid "Bundle of {}"
+msgstr "{}'li paket"
+
+msgid "Add a size"
+msgstr "Boyut ekle"
+
+msgid "Scaling"
+msgstr "Ölçekleme"
+
+msgid "How images are resized"
+msgstr "Görseller nasıl yeniden boyutlandırılır"
+
+msgid "High quality"
+msgstr "Yüksek kalite"
+
+msgid "Medium"
+msgstr "Orta"
+
+msgid "Low"
+msgstr "Düşük"
+
+msgid "Pixel art"
+msgstr "Piksel sanat"
+
+msgid "Steam overlays"
+msgstr "Steam katmanları"
+
+msgid "Handles"
+msgstr "Tutamaçlar"
+
+msgid "Zoom"
+msgstr "Yakınlık"
+
+msgid "Logo position"
+msgstr "Logo konumu"
+
+msgid "Where the logo sits on the library hero"
+msgstr "Logonun kütüphane hero görselindeki yeri"
+
+msgid "Shortcuts"
+msgstr "Kısayollar"
+
+msgid "Nothing here yet"
+msgstr "Henüz boş"
+
+msgid "Save this image"
+msgstr "Bu görseli kaydet"
+
+msgid "Add"
+msgstr "Ekle"
+
+msgid "Edit"
+msgstr "Düzenle"
+
+msgid "Live on Steam"
+msgstr "Steam'de yayında"
+
+msgid "Finished file"
+msgstr "Hazır dosya"
+
+msgid "Open in the editor"
+msgstr "Editörde aç"
+
+msgid "Save PNG..."
+msgstr "PNG kaydet..."
+
+msgid "Stop using the finished file"
+msgstr "Hazır dosyayı kullanmayı bırak"
+
+msgid "Use a finished file..."
+msgstr "Hazır dosya kullan..."
+
+msgid "Replace with layers"
+msgstr "Katmanlarla değiştir"
+
+msgid "Valve's rules"
+msgstr "Valve kuralları"
+
+msgid "All images"
+msgstr "Tüm görseller"
+
+msgid "Drag a layer to move it in one image. Click it and use the wheel to resize. The panel on the left changes them all."
+msgstr "Bir görselde taşımak için katmanı sürükle, tıklayıp tekerlekle boyutlandır. Soldaki panel hepsini birden değiştirir."
+
+msgid "Replace live images with layers"
+msgstr "Yayındakileri katmanlarla değiştir"
+
+msgid "Undo my changes to {} images"
+msgstr "{} görseldeki değişikliklerimi geri al"
+
+msgid "Nothing here yet. Add a layer or drop a file on the window."
+msgstr "Burada henüz bir şey yok. Katman ekle veya pencereye dosya bırak."
+
+msgid "Replace the live image with layers"
+msgstr "Yayındaki görseli katmanlarla değiştir"
+
+msgid "Back to the live image"
+msgstr "Yayındaki görsele dön"
+
+msgid "Remove this size"
+msgstr "Bu boyutu kaldır"
+
+msgid "Steam pins the logo to one of four places. Pick one or drag the logo near it, and resize it with the wheel. Then choose the same place in Steamworks."
+msgstr "Steam logoyu dört yerden birine sabitler. Birini seç veya logoyu oraya yakın sürükle, tekerlekle boyutlandır. Sonra Steamworks'te aynı yeri seç."
+
+msgid "Bottom left"
+msgstr "Sol alt"
+
+msgid "Top centre"
+msgstr "Üst orta"
+
+msgid "Bottom centre"
+msgstr "Alt orta"
+
+msgid "Reset"
+msgstr "Sıfırla"
+
+msgid "In this image"
+msgstr "Bu görselde"
+
+msgid "Reset this image"
+msgstr "Bu görseli sıfırla"
+
+msgid "At real size"
+msgstr "Gerçek boyutta"
+
+msgid "See it on a Steam page"
+msgstr "Steam sayfasında gör"
+
+msgid "Full rules"
+msgstr "Tüm kurallar"
+
+msgid "Bundle, {}"
+msgstr "Paket, {}"
+
+msgid "Preview"
+msgstr "Önizleme"
+
+msgid "Save a backup..."
+msgstr "Yedek kaydet..."
+
+msgid "Projects"
+msgstr "Projeler"
+
+msgid "Open a backup..."
+msgstr "Yedek aç..."
+
+msgid "New project"
+msgstr "Yeni proje"
+
+msgid "Projects are saved on this computer as you work."
+msgstr "Projeler sen çalıştıkça bu bilgisayara kaydedilir."
+
+msgid "Start with your art and your title"
+msgstr "Görselin ve başlığınla başla"
+
+msgid "Every Steam image is laid out from the same layers. Nothing is uploaded anywhere."
+msgstr "Bütün Steam görselleri aynı katmanlardan yerleştirilir. Hiçbir şey internete yüklenmez."
+
+msgid "Drop files here or click to choose"
+msgstr "Dosyaları buraya bırak veya seçmek için tıkla"
+
+msgid "Art without text, a transparent PNG title, or several layers that line up"
+msgstr "Yazısız görsel, şeffaf PNG başlık veya birbiriyle hizalı katmanlar"
+
+msgid "Already on Steam?"
+msgstr "Oyunun zaten Steam'de mi?"
+
+msgid "Import from Steam"
+msgstr "Steam'den al"
+
+msgid "Brings in the name, tags, price, description and the images that are live now."
+msgstr "Ad, etiketler, fiyat, açıklama ve şu an yayında olan görseller gelir."
+
+msgid "Other ways to start"
+msgstr "Başka başlangıç yolları"
+
+msgid "Import finished capsules..."
+msgstr "Hazır kapsülleri al..."
+
+msgid "Each file goes to the image with the same size"
+msgstr "Her dosya aynı boyuttaki görsele yerleşir"
+
+msgid "Go straight to the preview"
+msgstr "Doğrudan önizlemeye geç"
+
+msgid "Bundle of games:"
+msgstr "Oyun paketi:"
+
+msgid "Ready"
+msgstr "Hazır"
+
+msgid "Only the live image, left out"
+msgstr "Sadece yayındaki görsel, eklenmez"
+
+msgid "Empty, left out"
+msgstr "Boş, eklenmez"
+
+msgid "Fix"
+msgstr "Düzelt"
+
+msgid "Download"
+msgstr "İndir"
+
+msgid "{} of {} images are ready, at the exact sizes Steam asks for."
+msgstr "{} / {} görsel hazır, Steam'in istediği tam boyutlarda."
+
+msgid "Images that need a look: {}"
+msgstr "Bakman gereken görsel: {}"
+
+msgid "There is no title layer. Steam wants your game's title on {} of these images."
+msgstr "Başlık katmanı yok. Steam bu görsellerin {} tanesinde oyunun adını istiyor."
+
+msgid "Download all {}"
+msgstr "Hepsini indir ({})"
+
+msgid "Include the images that are live on Steam now"
+msgstr "Şu an Steam'de yayında olan görselleri de ekle"
+
+msgid "Uploading to Steamworks"
+msgstr "Steamworks'e yükleme"
+
+msgid "1.  Open your app in Steamworks and go to the graphical assets in the store page editor."
+msgstr "1.  Steamworks'te uygulamanı aç ve mağaza sayfası düzenleyicisindeki grafik öğeleri bölümüne gir."
+
+msgid "2.  Upload the store and library images there. Every file name carries its size."
+msgstr "2.  Mağaza ve kütüphane görsellerini oraya yükle. Her dosyanın adında boyutu yazar."
+
+msgid "3.  Publish the changes."
+msgstr "3.  Değişiklikleri yayınla."
+
+msgid "Capsules must not contain review scores, award names or discount text."
+msgstr "Kapsüllerde inceleme puanı, ödül adı veya indirim yazısı olamaz."
+
+msgid "Valve's templates"
+msgstr "Valve şablonları"
+
+msgid "Project backup"
+msgstr "Proje yedeği"
+
+msgid "One file with every layer and setting, to keep or move to another computer."
+msgstr "Bütün katmanlar ve ayarlar tek dosyada. Saklamak veya başka bilgisayara taşımak için."
+
+msgid "Custom size"
+msgstr "Özel boyut"
+
+msgid "For anything outside Steam: a banner, a thumbnail, a press kit image."
+msgstr "Steam dışındaki her şey için: banner, küçük resim, basın kiti görseli."
+
+msgid "Width"
+msgstr "Genişlik"
+
+msgid "Height"
+msgstr "Yükseklik"
+
+msgid "Name (optional)"
+msgstr "Ad (isteğe bağlı)"
+
+msgid "Click"
+msgstr "Tıkla"
+
+msgid "Select a layer"
+msgstr "Katman seç"
+
+msgid "Drag"
+msgstr "Sürükle"
+
+msgid "Move it"
+msgstr "Taşı"
+
+msgid "Ctrl + drag"
+msgstr "Ctrl + sürükle"
+
+msgid "Move the selected layer even when it is covered"
+msgstr "Altta kalsa bile seçili katmanı taşı"
+
+msgid "Alt while moving"
+msgstr "Taşırken Alt"
+
+msgid "No snapping"
+msgstr "Hizaya yapışma kapanır"
+
+msgid "Drag an edge or corner"
+msgstr "Kenar veya köşe sürükle"
+
+msgid "Resize"
+msgstr "Boyutlandır"
+
+msgid "Shift while resizing"
+msgstr "Boyutlandırırken Shift"
+
+msgid "Stretch without keeping the proportions"
+msgstr "Oranı bozarak esnet"
+
+msgid "Alt while resizing"
+msgstr "Boyutlandırırken Alt"
+
+msgid "Resize from the centre"
+msgstr "Merkezden boyutlandır"
+
+msgid "Wheel"
+msgstr "Tekerlek"
+
+msgid "Make the selected layer bigger or smaller"
+msgstr "Seçili katmanı büyüt veya küçült"
+
+msgid "Shift + wheel"
+msgstr "Shift + tekerlek"
+
+msgid "Rotate the selected layer"
+msgstr "Seçili katmanı döndür"
+
+msgid "Arrows"
+msgstr "Yön tuşları"
+
+msgid "Nudge, with Shift in bigger steps"
+msgstr "Kaydır, Shift ile büyük adımla"
+
+msgid "Double click"
+msgstr "Çift tıkla"
+
+msgid "Open an image in the editor, or rename a layer"
+msgstr "Görseli editörde aç veya katmanı yeniden adlandır"
+
+msgid "Cancel the drag"
+msgstr "Sürüklemeyi iptal et"
+
+msgid "Delete the selected layer"
+msgstr "Seçili katmanı sil"
+
+msgid "Choose a tag"
+msgstr "Etiket seç"
+
+msgid "Search Steam's tags"
+msgstr "Steam etiketlerinde ara"
+
+msgid "No tag matches."
+msgstr "Eşleşen etiket yok."
+
+msgid "Delete this project?"
+msgstr "Bu proje silinsin mi?"
+
+msgid "\"{}\" and its images will be deleted from this computer. This cannot be undone."
+msgstr "\"{}\" ve görselleri bu bilgisayardan silinecek. Bu geri alınamaz."
+
+msgid "Keep"
+msgstr "Vazgeç"
+
+msgid "your game"
+msgstr "senin oyunun"
+
+msgid "No reviews yet"
+msgstr "Henüz inceleme yok"
+
+msgid "search"
+msgstr "ara"
+
+msgid "Overall reviews:"
+msgstr "Genel inceleme:"
+
+msgid "Release date:"
+msgstr "Çıkış tarihi:"
+
+msgid "FEATURED AND RECOMMENDED"
+msgstr "ÖNE ÇIKANLAR VE ÖNERİLENLER"
+
+msgid "Now available"
+msgstr "Şimdi yayında"
+
+msgid "SPECIAL OFFERS"
+msgstr "ÖZEL FIRSATLAR"
+
+msgid "MORE LIKE THIS"
+msgstr "BUNA BENZERLER"
+
+msgid "GAMES"
+msgstr "OYUNLAR"
+
+msgid "PLAY"
+msgstr "OYNA"
+
+msgid "LAST PLAYED"
+msgstr "SON OYNAMA"
+
+msgid "Today"
+msgstr "Bugün"
+
+msgid "PLAY TIME"
+msgstr "OYNAMA SÜRESİ"
+
+msgid "4.2 hours"
+msgstr "4,2 saat"
+
+msgid "ACTIVITY"
+msgstr "AKTİVİTE"
+
+msgid "Say something about this game to your friends..."
+msgstr "Arkadaşlarına bu oyun hakkında bir şeyler söyle..."
+
+msgid "NOTES"
+msgstr "NOTLAR"
+
+msgid "New note"
+msgstr "Yeni not"
+
+msgid "RECENT GAMES"
+msgstr "SON OYUNLAR"
+
+msgid "ALL GAMES"
+msgstr "TÜM OYUNLAR"
+
+msgid "Add artwork to see it here."
+msgstr "Burada görmek için görsel ekle."
+
+msgid "Show your game next to"
+msgstr "Oyununu yanında göster"
+
+msgid "Games with similar tags"
+msgstr "Benzer etiketli oyunlar"
+
+msgid "Add a tag..."
+msgstr "Etiket ekle..."
+
+msgid "Steam's own More Like This"
+msgstr "Steam'in \"Buna benzerler\" listesi"
+
+msgid "What a Steam search finds"
+msgstr "Steam aramasında çıkanlar"
+
+msgid "Type and press Enter"
+msgstr "Yaz ve Enter'a bas"
+
+msgid "Top games with one tag"
+msgstr "Tek etiketin en popülerleri"
+
+msgid "Choose a tag..."
+msgstr "Etiket seç..."
+
+msgid "Random top games"
+msgstr "Rastgele popüler oyunlar"
+
+msgid "Show other games"
+msgstr "Başka oyunlar göster"
+
+msgid "Popular games are shown until you add tags."
+msgstr "Etiket ekleyene kadar popüler oyunlar gösterilir."
+
+msgid "Your position"
+msgstr "Senin yerin"
+
+msgid "In the list"
+msgstr "Listede"
+
+msgid "{} of {}"
+msgstr "{} / {}"
+
+msgid "In the suggestions"
+msgstr "Önerilerde"
+
+msgid "Test it"
+msgstr "Dene"
+
+msgid "Outline"
+msgstr "Çerçeve"
+
+msgid "Frames your game"
+msgstr "Oyununu çerçeveler"
+
+msgid "Squint"
+msgstr "Göz kısma"
+
+msgid "Blurs the page. Does yours still stand out?"
+msgstr "Sayfayı bulanıklaştırır. Seninki hâlâ seçiliyor mu?"
+
+msgid "Greyscale"
+msgstr "Gri tonlama"
+
+msgid "Leaves only light and dark"
+msgstr "Sadece açık ve koyu kalır"
+
+msgid "Your store page"
+msgstr "Mağaza sayfan"
+
+msgid "Linked to App ID {}"
+msgstr "App ID {} bağlı"
+
+msgid "Fills in your name, tags, price and the images that are live now."
+msgstr "Adını, etiketlerini, fiyatını ve yayındaki görsellerini doldurur."
+
+msgid "Refresh"
+msgstr "Yenile"
+
+msgid "Import"
+msgstr "Al"
+
+msgid "Tags"
+msgstr "Etiketler"
+
+msgid "Make it first"
+msgstr "Başa al"
+
+msgid "Move down"
+msgstr "Aşağı taşı"
+
+msgid "Remove"
+msgstr "Kaldır"
+
+msgid "Price"
+msgstr "Fiyat"
+
+msgid "Release date"
+msgstr "Çıkış tarihi"
+
+msgid "Coming soon"
+msgstr "Yakında"
+
+msgid "Discount"
+msgstr "İndirim"
+
+msgid "Short description"
+msgstr "Kısa açıklama"
+
+msgid "Options"
+msgstr "Seçenekler"
+
+msgid "Search"
+msgstr "Arama"
+
+msgid "Tag page"
+msgstr "Etiket sayfası"
+
+msgid "Home page"
+msgstr "Ana sayfa"
+
+msgid "More like this"
+msgstr "Buna benzerler"
+
+msgid "Wishlist"
+msgstr "İstek listesi"
+
+msgid "Library"
+msgstr "Kütüphane"
+
+msgid "Real sizes"
+msgstr "Gerçek boyutlar"
+
+msgid "Full screen"
+msgstr "Tam ekran"
+
+msgid "Exit"
+msgstr "Çık"
+
+msgid "Name your game"
+msgstr "Oyununa ad ver"
+
+msgid "Next: Download"
+msgstr "Sonraki: İndir"
+
+msgid "Next: Preview"
+msgstr "Sonraki: Önizleme"
+
+msgid "Images"
+msgstr "Görseller"
+
+msgid "Depot name"
+msgstr "Depot adı"
+
+msgid "Remove depot"
+msgstr "Depot'u kaldır"
+
+msgid "Build folder"
+msgstr "Build klasörü"
+
+msgid "Full path, files are uploaded from here"
+msgstr "Tam yol, dosyalar buradan yüklenir"
+
+msgid "Choose..."
+msgstr "Seç..."
+
+msgid "Files to skip"
+msgstr "Atlanacak dosyalar"
+
+msgid "No App ID"
+msgstr "App ID yok"
+
+msgid "Add game"
+msgstr "Oyun ekle"
+
+msgid "Import script..."
+msgstr "Script içe aktar..."
+
+msgid "Reads app_<id>.vdf from the Steamworks SDK"
+msgstr "Steamworks SDK'daki app_<id>.vdf dosyasını okur"
+
+msgid "Add the game you want to upload"
+msgstr "Yüklemek istediğin oyunu ekle"
+
+msgid "Or import the build script you already use with the Steamworks SDK."
+msgstr "Veya Steamworks SDK ile kullandığın build scriptini içe aktar."
+
+msgid "Game"
+msgstr "Oyun"
+
+msgid "Game name"
+msgstr "Oyun adı"
+
+msgid "My game"
+msgstr "Oyunum"
+
+msgid "Build note"
+msgstr "Build notu"
+
+msgid "Only you see it, on the Steamworks builds page."
+msgstr "Sadece sen görürsün, Steamworks build sayfasında."
+
+msgid "Beta branch"
+msgstr "Beta dalı"
+
+msgid "Empty: the build is uploaded but not set live."
+msgstr "Boşsa build yüklenir ama canlıya alınmaz."
+
+msgid "Depots"
+msgstr "Depot'lar"
+
+msgid "Add depot"
+msgstr "Depot ekle"
+
+msgid "A depot is one set of files, usually one per operating system."
+msgstr "Depot bir dosya kümesidir, genelde her işletim sistemi için bir tane olur."
+
+msgid "Delete game"
+msgstr "Oyunu sil"
+
+msgid "Remove this game from the list? Your files stay where they are."
+msgstr "Bu oyun listeden kaldırılsın mı? Dosyaların yerinde kalır."
+
+msgid "Using your own copy"
+msgstr "Kendi kopyan kullanılıyor"
+
+msgid "Installed and managed by this app"
+msgstr "Bu uygulama kurdu ve yönetiyor"
+
+msgid "Not installed"
+msgstr "Kurulu değil"
+
+msgid "Update"
+msgstr "Güncelle"
+
+msgid "Install"
+msgstr "Kur"
+
+msgid "Use my own..."
+msgstr "Benimkini kullan..."
+
+msgid "Back to the managed copy"
+msgstr "Yönetilen kopyaya dön"
+
+msgid "Remove SteamCMD and its saved sign-in"
+msgstr "SteamCMD'yi ve kayıtlı girişini kaldır"
+
+msgid "Steam account"
+msgstr "Steam hesabı"
+
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+msgid "Use an account with permission to upload builds. The password is asked for when Steam needs it and is never saved."
+msgstr "Build yükleme izni olan bir hesap kullan. Şifre, Steam istediğinde sorulur ve asla kaydedilmez."
+
+msgid "Updates"
+msgstr "Güncellemeler"
+
+msgid "Check for updates when the app starts"
+msgstr "Uygulama açılırken güncelleme ara"
+
+msgid "Check now"
+msgstr "Şimdi denetle"
+
+msgid "Get the update"
+msgstr "Güncellemeyi al"
+
+msgid "Version {}"
+msgstr "Sürüm {}"
+
+msgid "Application menu"
+msgstr "Uygulama menüsü"
+
+msgid "Remove from the application menu"
+msgstr "Uygulama menüsünden kaldır"
+
+msgid "Add to the application menu"
+msgstr "Uygulama menüsüne ekle"
+
+msgid "SteamCMD's output appears here."
+msgstr "SteamCMD çıktısı burada görünür."
+
+msgid "Copy log"
+msgstr "Logu kopyala"
+
+msgid "Hide log"
+msgstr "Logu gizle"
+
+msgid "Show log"
+msgstr "Logu göster"
+
+msgid "Steam password"
+msgstr "Steam şifresi"
+
+msgid "Code from your email"
+msgstr "E-postandaki kod"
+
+msgid "Code from the Steam app"
+msgstr "Steam uygulamasındaki kod"
+
+msgid "Send"
+msgstr "Gönder"
+
+msgid "Cancel"
+msgstr "İptal"
+
+msgid "Open builds page"
+msgstr "Build sayfasını aç"
+
+msgid "Test"
+msgstr "Test et"
+
+msgid "Runs the whole build without uploading anything"
+msgstr "Hiçbir şey yüklemeden bütün build sürecini çalıştırır"
+
+msgid "Upload to Steam"
+msgstr "Steam'e yükle"
+
+msgid "Games"
+msgstr "Oyunlar"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Fix this first"
+msgstr "Önce bunları düzelt"
+
+msgid "SteamCMD needs 32-bit libraries. Install them with: {}"
+msgstr "SteamCMD 32-bit kütüphanelere ihtiyaç duyuyor. Şununla kur: {}"
+
+msgid "There is no managed SteamCMD to remove."
+msgstr "Kaldırılacak yönetilen bir SteamCMD yok."
+
+msgid "Steam rejected the username or password."
+msgstr "Steam kullanıcı adını veya şifreyi kabul etmedi."
+
+msgid "Too many sign-in attempts. Wait about half an hour and try again."
+msgstr "Çok fazla giriş denemesi. Yarım saat kadar bekleyip tekrar dene."
+
+msgid "The Steam Guard code was wrong or has expired."
+msgstr "Steam Guard kodu yanlıştı veya süresi doldu."
+
+msgid "Steam did not accept the build. Check that the beta branch exists in Steamworks."
+msgstr "Steam build'i kabul etmedi. Beta dalının Steamworks'te var olduğunu kontrol et."
+
+msgid "SteamCMD stopped before it finished (exit code {})."
+msgstr "SteamCMD işini bitirmeden kapandı (çıkış kodu {})."
+
+msgid "Downloading SteamCMD from Valve..."
+msgstr "SteamCMD Valve'dan indiriliyor..."
+
+msgid "SteamCMD is updating itself. The first time takes a minute."
+msgstr "SteamCMD kendini güncelliyor. İlk seferde bir dakika sürebilir."
+
+msgid "Enter your Steam username in Settings."
+msgstr "Ayarlar'da Steam kullanıcı adını gir."
+
+msgid "SteamCMD is not installed yet."
+msgstr "SteamCMD henüz kurulu değil."
+
+msgid "Cannot read {}"
+msgstr "{} okunamıyor"
+
+msgid "{} is not a valid script"
+msgstr "{} geçerli bir script değil"
+
+msgid "This is not an app build script. Choose the app_<id>.vdf file."
+msgstr "Bu bir uygulama build scripti değil. app_<id>.vdf dosyasını seç."
+
+msgid "\"{}\" is not supported and was skipped."
+msgstr "\"{}\" desteklenmiyor, atlandı."
+
+msgid "{} is not a depot script."
+msgstr "{} bir depot scripti değil."
+
+msgid "Depot {}"
+msgstr "Depot {}"
+
+msgid "{}: a FileMapping covers only part of the folder. The whole folder will be uploaded instead."
+msgstr "{}: bir FileMapping klasörün sadece bir kısmını kapsıyor. Onun yerine klasörün tamamı yüklenecek."
+
+msgid "{}: \"{}\" is not supported and was skipped."
+msgstr "{}: \"{}\" desteklenmiyor, atlandı."
+
+msgid "{}: there is no FileMapping. The whole folder will be uploaded."
+msgstr "{}: FileMapping yok. Klasörün tamamı yüklenecek."
+
+msgid "The script has no depots."
+msgstr "Scriptte hiç depot yok."
+
+msgid "New depot"
+msgstr "Yeni depot"
+
+msgid "{}: choose a build folder."
+msgstr "{}: bir build klasörü seç."
+
+msgid "{}: SteamCMD cannot read a folder path with quotes or line breaks."
+msgstr "{}: SteamCMD tırnak veya satır sonu içeren klasör yolunu okuyamaz."
+
+msgid "{}: the build folder must be a full path."
+msgstr "{}: build klasörü tam yol olmalı."
+
+msgid "{}: the build folder is missing or cannot be read."
+msgstr "{}: build klasörü yok veya okunamıyor."
+
+msgid "{}: the build folder is empty."
+msgstr "{}: build klasörü boş."
+
+msgid "Untitled game"
+msgstr "Adsız oyun"
+
+msgid "App ID must be a number above 0."
+msgstr "App ID 0'dan büyük bir sayı olmalı."
+
+msgid "Steam does not allow setting the default branch live from an upload. Use a beta branch or leave it empty."
+msgstr "Steam, default dalının yükleme sırasında canlıya alınmasına izin vermez. Bir beta dalı kullan veya boş bırak."
+
+msgid "Add at least one depot."
+msgstr "En az bir depot ekle."
+
+msgid "{}: Depot ID must be a number above 0."
+msgstr "{}: Depot ID 0'dan büyük bir sayı olmalı."
+
+msgid "Depot ID {} is used more than once."
+msgstr "Depot ID {} birden fazla kez kullanılmış."
+
+msgid "SteamCMD is already running in another window."
+msgstr "SteamCMD başka bir pencerede zaten çalışıyor."
+
+msgid "Testing the build..."
+msgstr "Build test ediliyor..."
+
+msgid "Uploading the build..."
+msgstr "Build yükleniyor..."
+
+msgid "Preparing SteamCMD..."
+msgstr "SteamCMD hazırlanıyor..."
+
+msgid "Confirm the sign-in in the Steam app on your phone."
+msgstr "Girişi telefonundaki Steam uygulamasından onayla."
+
+msgid "Uploaded build {}."
+msgstr "Build {} yüklendi."
+
+msgid "The test passed. Nothing was uploaded."
+msgstr "Test başarılı. Hiçbir şey yüklenmedi."
+
+msgid "SteamCMD finished without a build number. Check the builds page."
+msgstr "SteamCMD build numarası vermeden bitirdi. Build sayfasını kontrol et."
+
+msgid "SteamCMD is ready."
+msgstr "SteamCMD hazır."
+
+msgid "Cancelled."
+msgstr "İptal edildi."
+
+msgid "Your saved games could not be read, so nothing will be saved until the file is fixed or deleted: {}"
+msgstr "Kayıtlı oyunların okunamadı. Dosya düzeltilene veya silinene kadar hiçbir şey kaydedilmeyecek: {}"
+
+msgid "SteamCMD was removed."
+msgstr "SteamCMD kaldırıldı."
+
+msgid "Stopping..."
+msgstr "Durduruluyor..."
+
+msgid "Signing in..."
+msgstr "Giriş yapılıyor..."
+
+msgid "Choose {}"
+msgstr "{} dosyasını seç"
+
+msgid "Choose the file named {}."
+msgstr "{} adlı dosyayı seç."
+
+msgid "Choose your app build script"
+msgstr "Uygulama build scriptini seç"
+
+msgid "Imported. Give the game a name and check the folders."
+msgstr "İçe aktarıldı. Oyuna bir ad ver ve klasörleri kontrol et."
+
+msgid "Imported, but some settings could not be carried over. See the log."
+msgstr "İçe aktarıldı ama bazı ayarlar taşınamadı. Loga bak."
+
+msgid "Checking..."
+msgstr "Denetleniyor..."
+
+msgid "Version {} is available."
+msgstr "Sürüm {} çıktı."
+
+msgid "You have the newest version."
+msgstr "En yeni sürümü kullanıyorsun."
+
+msgid "Wait for SteamCMD to finish first."
+msgstr "Önce SteamCMD'nin bitmesini bekle."
+
+msgid "Downloading..."
+msgstr "İndiriliyor..."
+
+msgid "No version has been published yet."
+msgstr "Henüz yayınlanmış bir sürüm yok."
+
+msgid "The release has no checksum, so it cannot be trusted."
+msgstr "Sürümün sağlama toplamı yok, bu yüzden güvenilemez."
+
+msgid "The downloaded file does not match its checksum."
+msgstr "İndirilen dosya sağlama toplamıyla uyuşmuyor."
+
+msgid "The release has no file for this system."
+msgstr "Sürümde bu sistem için dosya yok."
+
+msgid "Jan"
+msgstr "Oca"
+
+msgid "Feb"
+msgstr "Şub"
+
+msgid "Mar"
+msgstr "Mar"
+
+msgid "Apr"
+msgstr "Nis"
+
+msgid "May"
+msgstr "May"
+
+msgid "Jun"
+msgstr "Haz"
+
+msgid "Jul"
+msgstr "Tem"
+
+msgid "Aug"
+msgstr "Ağu"
+
+msgid "Sep"
+msgstr "Eyl"
+
+msgid "Oct"
+msgstr "Eki"
+
+msgid "Nov"
+msgstr "Kas"
+
+msgid "Dec"
+msgstr "Ara"
+
+msgid "The project could not be read."
+msgstr "Proje okunamadı."
+
+msgid "{} (copy)"
+msgstr "{} (kopya)"
+
+msgid "This is not a project file."
+msgstr "Bu bir proje dosyası değil."
+
+msgid "Game {}: add its art"
+msgstr "Oyun {}: görselini ekle"
+
+msgid "Custom"
+msgstr "Özel"
+
+msgid "Has empty areas"
+msgstr "Boş alan var"
+
+msgid "Art will look soft"
+msgstr "Görsel bulanık çıkar"
+
+msgid "{}, optional"
+msgstr "{}, isteğe bağlı"
+
+msgid "Your own size"
+msgstr "Kendi boyutun"
+
+msgid "Bundle"
+msgstr "Paket"
+
+msgid "Bundle page"
+msgstr "Paket sayfası"
+
+msgid "Custom sizes"
+msgstr "Özel boyutlar"
+
+msgid "Store"
+msgstr "Mağaza"
+
+msgid "Your game"
+msgstr "Senin oyunun"
+
+msgid "Drop PNG, JPG, WebP or BMP pictures, or a project backup."
+msgstr "PNG, JPG, WebP, BMP görseli veya proje yedeği bırak."
+
+msgid "Opening..."
+msgstr "Açılıyor..."
+
+msgid "These files could not be opened: {}"
+msgstr "Bu dosyalar açılamadı: {}"
+
+msgid "{} finished images were matched by size."
+msgstr "{} hazır görsel boyutuna göre yerleştirildi."
+
+msgid "No Steam image has the size of: {}"
+msgstr "Hiçbir Steam görseli şunların boyutunda değil: {}"
+
+msgid "This file has another shape, so its edges are cut to fit {} x {}."
+msgstr "Bu dosyanın oranı farklı, {} x {} boyutuna sığması için kenarları kırpılır."
+
+msgid "Reading the Steam page..."
+msgstr "Steam sayfası okunuyor..."
+
+msgid "Imported {} with {} live images."
+msgstr "{} alındı, yayındaki {} görsel geldi."
+
+msgid "Loading games from Steam..."
+msgstr "Oyunlar Steam'den yükleniyor..."
+
+msgid "Steam found no games for this choice."
+msgstr "Steam bu seçim için oyun bulamadı."
+
+msgid "Steam could not be reached: {}"
+msgstr "Steam'e ulaşılamadı: {}"
+
+msgid "Saving..."
+msgstr "Kaydediliyor..."
+
+msgid "Saved."
+msgstr "Kaydedildi."
+
+msgid "Saving {} of {}..."
+msgstr "Kaydediliyor: {} / {}..."
+
+msgid "Saved {} images."
+msgstr "{} görsel kaydedildi."
+
+msgid "Backup saved."
+msgstr "Yedek kaydedildi."
+
+msgid "Width and height must be between 1 and 8192."
+msgstr "Genişlik ve yükseklik 1 ile 8192 arasında olmalı."
+
+msgid "Add a layer first; until then the live image stays."
+msgstr "Önce katman ekle, o zamana kadar yayındaki görsel kalır."
+
+msgid "Pictures"
+msgstr "Görseller"
+
+msgid "Free"
+msgstr "Ücretsiz"
+
+msgid "Steam has no public page for this App ID."
+msgstr "Steam'de bu App ID için herkese açık bir sayfa yok."
+
+msgid "Paste a Steam store link or an App ID."
+msgstr "Steam mağaza bağlantısı veya App ID yapıştır."
+
+msgid "In library / wishlist flag"
+msgstr "Kütüphanede / istek listesinde bayrağı"
+
+msgid "Price and discount"
+msgstr "Fiyat ve indirim"
+
+msgid "Only game art, the game's name and its official subtitle. No review scores, awards, discounts or calls to action."
+msgstr "Sadece oyun sanatı, oyunun adı ve resmi alt başlığı. İnceleme puanı, ödül, indirim veya eylem çağrısı olamaz."
+
+msgid "Only game art, the game's name and its official subtitle. No review scores, awards, discounts or calls to action. The logo must read easily against the art."
+msgstr "Sadece oyun sanatı, oyunun adı ve resmi alt başlığı. İnceleme puanı, ödül, indirim veya eylem çağrısı olamaz. Logo arka plan üzerinde kolay okunmalı."
+
+msgid "The logo must be readable even at 120x45 and should nearly fill the image. It may use different art from the other capsules."
+msgstr "Logo 120x45 boyutunda bile okunmalı ve görseli neredeyse doldurmalı. Diğer kapsüllerden farklı bir görsel kullanabilir."
+
+msgid "Keep it calm so it does not compete with the page. Optional: without it Steam uses your last screenshot."
+msgstr "Sayfayla yarışmaması için sakin olmalı. İsteğe bağlı: yoksa Steam son ekran görüntünü kullanır."
+
+msgid "Must include the logo, a subtitle is fine, no other text. Keep it consistent with your main marketing art."
+msgstr "Logo içermeli, alt başlık olabilir, başka yazı olamaz. Ana pazarlama görselinle tutarlı olsun."
+
+msgid "The logo must be readable, with no text besides the title. Optional: without it Steam uses the header capsule."
+msgstr "Logo okunmalı, başlık dışında yazı olamaz. İsteğe bağlı: yoksa Steam header kapsülünü kullanır."
+
+msgid "Art only: no text and no logo. Keep faces and key details inside the central 860x380 area."
+msgstr "Sadece sanat: yazı ve logo olamaz. Yüzleri ve önemli detayları ortadaki 860x380 alanda tut."
+
+msgid "Only the title or symbol on a transparent background. Empty transparent edges are trimmed on export."
+msgstr "Şeffaf arka plan üzerinde sadece başlık veya sembol. Boş şeffaf kenarlar kaydederken kırpılır."
+
+msgid "Focus on branding. The logo must read easily."
+msgstr "Markaya odaklan. Logo kolay okunmalı."
+
+msgid "Full size"
+msgstr "Tam boyut"
+
+msgid "Tag page, wishlist"
+msgstr "Etiket sayfası, istek listesi"
+
+msgid "Lists"
+msgstr "Listeler"
+
+msgid "Half size"
+msgstr "Yarım boyut"
+
+msgid "Sale pages"
+msgstr "İndirim sayfaları"
+
+msgid "Behind the store page"
+msgstr "Mağaza sayfasının arkası"
+
+msgid "Covered by the page"
+msgstr "Sayfanın örttüğü alan"
+
+msgid "Header capsule"
+msgstr "Header kapsülü"
+
+msgid "Small capsule"
+msgstr "Küçük kapsül"
+
+msgid "Main capsule"
+msgstr "Ana kapsül"
+
+msgid "Vertical capsule"
+msgstr "Dikey kapsül"
+
+msgid "Page background"
+msgstr "Sayfa arka planı"
+
+msgid "Library capsule"
+msgstr "Kütüphane kapsülü"
+
+msgid "Grid"
+msgstr "Izgara"
+
+msgid "Small"
+msgstr "Küçük"
+
+msgid "News band"
+msgstr "Haber bandı"
+
+msgid "Install / play button"
+msgstr "Kur / oyna düğmesi"
+
+msgid "Library header"
+msgstr "Kütüphane header'ı"
+
+msgid "Recent games"
+msgstr "Son oyunlar"
+
+msgid "Play time strip"
+msgstr "Oynama süresi şeridi"
+
+msgid "Library hero"
+msgstr "Kütüphane hero'su"
+
+msgid "Library page"
+msgstr "Kütüphane sayfası"
+
+msgid "Keep key details inside"
+msgstr "Önemli detayları içinde tut"
+
+msgid "Library logo"
+msgstr "Kütüphane logosu"
+
+msgid "Bundle header"
+msgstr "Paket header'ı"
+
+msgid "Top of the store page"
+msgstr "Mağaza sayfasının üstü"
+
+msgid "Search and lists"
+msgstr "Arama ve listeler"
+
+msgid "Home page showcase"
+msgstr "Ana sayfa vitrini"
+
+msgid "Seasonal sales"
+msgstr "Sezon indirimleri"
+
+msgid "Library grid"
+msgstr "Kütüphane ızgarası"
+
+msgid "Recently played games"
+msgstr "Son oynanan oyunlar"
+
+msgid "Top of the library page"
+msgstr "Kütüphane sayfasının üstü"
+
+msgid "Over the library hero"
+msgstr "Kütüphane hero'sunun üzeri"
+
+msgid "Top of the bundle page"
+msgstr "Paket sayfasının üstü"
