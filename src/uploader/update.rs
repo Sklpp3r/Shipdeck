@@ -60,7 +60,8 @@ pub fn check() -> Result<Option<Release>> {
         _ => e,
     })?;
     let release = read_release(&body)?;
-    Ok(is_newer(&release.version, app::VERSION).then_some(release))
+    // A fresh release has no files until they are built; it counts once ours is there.
+    Ok((release.asset.is_some() && is_newer(&release.version, app::VERSION)).then_some(release))
 }
 
 fn verify(bytes: &[u8], expected: Option<&str>) -> Result<()> {
@@ -97,6 +98,12 @@ fn replace(target: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
+/// Also true for copies the browser renamed, such as "Samovar (1).exe".
+fn is_app(name: &str) -> bool {
+    let name = name.to_lowercase();
+    name.starts_with(app::ID) && !name.starts_with(&format!("{}-cli", app::ID)) && name.ends_with(".exe")
+}
+
 /// The file an update may overwrite. Builds made from source are left alone.
 pub fn replaceable() -> Option<PathBuf> {
     if cfg!(target_os = "linux") {
@@ -104,8 +111,7 @@ pub fn replaceable() -> Option<PathBuf> {
     }
     if cfg!(windows) {
         let exe = std::env::current_exe().ok()?;
-        let name = exe.file_name()?.to_string_lossy().to_lowercase();
-        return (name == format!("{}.exe", app::PACKAGE.to_lowercase())).then_some(exe);
+        return is_app(&exe.file_name()?.to_string_lossy()).then_some(exe);
     }
     None
 }
@@ -150,6 +156,12 @@ mod tests {
         for not_newer in ["0.1.0", "0.0.9", "0.2.0-beta", "0.2", "1.2.3.4", "x"] {
             assert!(!is_newer(not_newer, "0.1.0"), "{not_newer}");
         }
+    }
+
+    #[test]
+    fn knows_its_own_program() {
+        assert!(is_app("Samovar.exe") && is_app("samovar.exe") && is_app("Samovar (1).exe"));
+        assert!(!is_app("samovar-cli.exe") && !is_app("other.exe"));
     }
 
     #[test]

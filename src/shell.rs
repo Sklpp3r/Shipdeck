@@ -120,6 +120,14 @@ pub fn idle() -> bool {
     WAITING.with_borrow(|w| w.is_empty())
 }
 
+thread_local!(static RESTART: RefCell<Option<PathBuf>> = const { RefCell::new(None) });
+
+/// Close the app, save everything and then start `program`.
+pub fn restart(program: PathBuf) {
+    RESTART.set(Some(program));
+    let _ = slint::quit_event_loop();
+}
+
 /// Show a short message at the bottom of the window.
 pub fn toast(ui: &AppWindow, text: impl Into<slint::SharedString>, bad: bool) {
     thread_local!(static HIDE: Timer = Timer::default());
@@ -242,5 +250,10 @@ pub fn run(open_file: Option<PathBuf>) -> Result<(), slint::PlatformError> {
     studio.close();
     uploader.close();
     save_settings(&ui);
+    if let Some(program) = RESTART.take()
+        && let Err(e) = crate::uploader::update::restart(&program)
+    {
+        eprintln!("The new version could not be started: {e}");
+    }
     Ok(())
 }

@@ -29,6 +29,8 @@ The app is not code-signed, so Windows may show a SmartScreen warning the first 
 - Test a build first without uploading anything.
 - Import your existing `app_<id>.vdf`, or use `samovar-cli.exe` from the command line.
 
+The app looks for new versions on this repository's Releases page and updates itself with one click.
+
 The interface is in English and Turkish.
 
 ## Privacy

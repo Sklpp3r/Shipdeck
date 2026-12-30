@@ -48,7 +48,7 @@ struct State {
 
 pub struct Uploader {
     state: Rc<RefCell<State>>,
-    _timers: [Timer; 2],
+    _timers: [Timer; 3],
 }
 
 fn level(level: Level) -> i32 {
@@ -356,14 +356,26 @@ impl Uploader {
             let state = state.clone();
             move || state.borrow_mut().save()
         });
-        if !state.borrow().config.skip_update_check {
-            check_for_update(&state, false);
-        }
+        let look = {
+            let state = state.clone();
+            move || {
+                let s = state.borrow();
+                let skip = s.config.skip_update_check || s.release.is_some();
+                drop(s);
+                if !skip {
+                    check_for_update(&state, false);
+                }
+            }
+        };
+        look();
+        // The app often stays open for days.
+        let updates = Timer::default();
+        updates.start(TimerMode::Repeated, Duration::from_secs(6 * 3600), look);
         std::thread::spawn(|| {
             update::clean_up();
             desktop::refresh();
         });
-        Uploader { state, _timers: [poll, save] }
+        Uploader { state, _timers: [poll, save, updates] }
     }
 
     /// Rebuild translated text after the language changed.
@@ -614,6 +626,7 @@ fn check_for_update(state: &Rc<RefCell<State>>, asked: bool) {
         match found {
             Ok(Some(release)) => {
                 up.set_update_text(t!("Version {} is available.", release.version).into());
+                up.set_update_version(release.version.as_str().into());
                 up.set_update_ready(true);
                 s.release = Some(release);
             }
@@ -634,26 +647,24 @@ fn get_update(state: &Rc<RefCell<State>>) {
         return;
     }
     if s.running.is_some() {
-        up.set_update_text(t!("Wait for SteamCMD to finish first.").into());
-        return;
+        return shell::toast(&ui, t!("Wait for SteamCMD to finish first."), true);
     }
     up.set_update_ready(false);
+    up.set_update_busy(true);
     up.set_update_text(t!("Downloading...").into());
     drop(s);
     let state = state.clone();
     shell::background(
         move || update::install(&release),
-        move |done| {
-            let ui = state.borrow().ui();
-            match done.and_then(|target| update::restart(&target)) {
-                Ok(()) => {
-                    state.borrow_mut().save();
-                    let _ = slint::quit_event_loop();
-                }
-                Err(e) => {
-                    ui.global::<Up>().set_update_text(format!("{e:#}").into());
-                    ui.global::<Up>().set_update_ready(true);
-                }
+        move |done| match done {
+            Ok(program) => shell::restart(program),
+            Err(e) => {
+                let ui = state.borrow().ui();
+                let up = ui.global::<Up>();
+                up.set_update_busy(false);
+                up.set_update_ready(true);
+                up.set_update_text(t!("The update could not be installed.").into());
+                shell::toast(&ui, format!("{} {e:#}", t!("The update could not be installed.")), true);
             }
         },
     );

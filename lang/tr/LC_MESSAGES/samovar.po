@@ -853,8 +853,8 @@ msgstr "Uygulama açılırken güncelleme ara"
 msgid "Check now"
 msgstr "Şimdi denetle"
 
-msgid "Get the update"
-msgstr "Güncellemeyi al"
+msgid "Update and restart"
+msgstr "Güncelle ve yeniden başlat"
 
 msgid "Version {}"
 msgstr "Sürüm {}"
@@ -1377,3 +1377,12 @@ msgstr "Kütüphane hero'sunun üzeri"
 
 msgid "Top of the bundle page"
 msgstr "Paket sayfasının üstü"
+
+msgid "Update to {}"
+msgstr "Güncelle: {}"
+
+msgid "Installs it and restarts the app"
+msgstr "Kurar ve uygulamayı yeniden başlatır"
+
+msgid "The update could not be installed."
+msgstr "Güncelleme kurulamadı."

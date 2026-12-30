@@ -1,4 +1,4 @@
-import { Theme, Tip, IconBtn, Icon } from "theme.slint";
+import { Theme, Tip, Btn, IconBtn, Icon } from "theme.slint";
 import { UploaderView, Up, GameItem, DepotItem, LogLine } from "uploader.slint";
 import { StudioView } from "studio.slint";
 import { St, CardItem, GroupItem, LayerItem, ToggleItem, ZoneItem, BoardTitle, LayerDetail, ShownItem, GameRow, SizeRow, TagItem, ProjectItem, Handle, BundleSlot } from "studio-state.slint";
@@ -84,6 +84,18 @@ component TitleBar inherits Rectangle {
             ModeBtn { text: @tr("Build Uploader"); icon: @image-url("icons/upload.svg"); active: Shell.mode == 1; clicked => { Shell.set-mode(1); } }
         }
         Rectangle { horizontal-stretch: 1; }
+        if Up.update-ready || Up.update-busy: VerticalLayout {
+            alignment: center;
+            Btn {
+                height: 28px;
+                primary: true;
+                enabled: !Up.update-busy;
+                icon: @image-url("icons/download.svg");
+                text: Up.update-busy ? @tr("Downloading...") : @tr("Update to {}", Up.update-version);
+                tip: Up.update-busy ? "" : @tr("Installs it and restarts the app");
+                clicked => { Up.get-update(); }
+            }
+        }
         HorizontalLayout {
             horizontal-stretch: 0;
             VerticalLayout {
