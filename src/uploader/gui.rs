@@ -79,7 +79,7 @@ impl State {
         }
         self.log.push(LogLine { text: text.into(), level: level(kind) });
         #[cfg(debug_assertions)]
-        if std::env::var_os("SAMOVAR_PRINT_LOG").is_some() {
+        if std::env::var_os("SHIPDECK_PRINT_LOG").is_some() {
             println!("{text}");
         }
     }

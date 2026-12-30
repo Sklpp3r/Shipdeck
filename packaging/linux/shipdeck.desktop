@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Shipdeck
+Comment=Steam artwork studio and build uploader
+Exec=shipdeck
+Icon=shipdeck
+Terminal=false
+Categories=Development;Graphics;
+StartupWMClass=shipdeck

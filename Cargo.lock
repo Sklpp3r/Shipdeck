@@ -4126,32 +4126,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
-name = "samovar"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "dirs",
- "fast_image_resize",
- "flate2",
- "image",
- "libc",
- "open",
- "portable-pty",
- "rfd",
- "serde",
- "serde_json",
- "sha2",
- "slint",
- "slint-build",
- "sys-locale",
- "tar",
- "tempfile",
- "ureq",
- "winresource",
- "zip",
-]
-
-[[package]]
 name = "schannel"
 version = "0.1.31"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4317,6 +4291,32 @@ name = "shell-words"
 version = "1.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dc6fe69c597f9c37bfeeeeeb33da3530379845f10be461a66d16d03eca2ded77"
+
+[[package]]
+name = "shipdeck"
+version = "0.3.0"
+dependencies = [
+ "anyhow",
+ "dirs",
+ "fast_image_resize",
+ "flate2",
+ "image",
+ "libc",
+ "open",
+ "portable-pty",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sha2",
+ "slint",
+ "slint-build",
+ "sys-locale",
+ "tar",
+ "tempfile",
+ "ureq",
+ "winresource",
+ "zip",
+]
 
 [[package]]
 name = "shlex"

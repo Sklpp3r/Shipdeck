@@ -1,21 +1,22 @@
 [package]
-name = "samovar"
-version = "0.2.0"
+name = "shipdeck"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Steam artwork studio and Steam build uploader in one native app"
 license = "MIT"
-repository = "https://github.com/Sklpp3r/Samovar"
+repository = "https://github.com/Sklpp3r/Shipdeck"
 authors = ["Sklpp3r"]
-default-run = "samovar"
+default-run = "shipdeck"
+autobins = false
 
 [[bin]]
-name = "samovar"
+name = "shipdeck"
 path = "src/main.rs"
 
 [[bin]]
-name = "samovar-cli"
-path = "src/bin/samovar-cli.rs"
+name = "shipdeck-cli"
+path = "src/bin/shipdeck-cli.rs"
 
 [dependencies]
 slint = { version = "1.19", features = ["unstable-winit-030", "raw-window-handle-06"] }

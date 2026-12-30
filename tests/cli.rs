@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
-const APP: &str = env!("CARGO_BIN_EXE_samovar");
-const WRAPPER: &str = env!("CARGO_BIN_EXE_samovar-cli");
+const APP: &str = env!("CARGO_BIN_EXE_shipdeck");
+const WRAPPER: &str = env!("CARGO_BIN_EXE_shipdeck-cli");
 
 struct Home(tempfile::TempDir);
 
@@ -37,7 +37,7 @@ impl Home {
 
     fn command(&self, program: &str, args: &[&str]) -> Command {
         let mut command = Command::new(program);
-        command.args(args).env("SAMOVAR_HOME", self.path()).stdin(Stdio::null());
+        command.args(args).env("SHIPDECK_HOME", self.path()).stdin(Stdio::null());
         command
     }
 
@@ -62,7 +62,7 @@ fn help_and_version_from_both_programs() {
     let home = Home::new("");
     for program in [APP, WRAPPER] {
         let out = home.command(program, &["--version"]).output().unwrap();
-        assert!(String::from_utf8_lossy(&out.stdout).starts_with("samovar 0."), "{program}");
+        assert!(String::from_utf8_lossy(&out.stdout).starts_with("shipdeck 0."), "{program}");
         let out = home.command(program, &["--help"]).output().unwrap();
         assert!(out.status.success() && String::from_utf8_lossy(&out.stdout).contains("EXIT CODES"));
     }

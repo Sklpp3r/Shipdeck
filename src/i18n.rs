@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-static PO: &str = include_str!("../lang/tr/LC_MESSAGES/samovar.po");
+static PO: &str = include_str!("../lang/tr/LC_MESSAGES/shipdeck.po");
 static TURKISH: AtomicBool = AtomicBool::new(false);
 
 fn unquote(text: &str) -> String {

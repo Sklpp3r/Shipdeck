@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Samovar</string>
-  <key>CFBundleDisplayName</key><string>Samovar</string>
-  <key>CFBundleIdentifier</key><string>com.sklpp3r.samovar</string>
-  <key>CFBundleExecutable</key><string>samovar</string>
+  <key>CFBundleName</key><string>Shipdeck</string>
+  <key>CFBundleDisplayName</key><string>Shipdeck</string>
+  <key>CFBundleIdentifier</key><string>com.sklpp3r.shipdeck</string>
+  <key>CFBundleExecutable</key><string>shipdeck</string>
   <key>CFBundleIconFile</key><string>icon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>VERSION</string>

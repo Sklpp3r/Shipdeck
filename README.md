@@ -1,16 +1,18 @@
-# Samovar
+<img src="docs/icon.png" width="96" alt="Shipdeck icon">
 
-A samovar makes steam. This one gets your game onto Steam.
+# Shipdeck
 
-Samovar is one small desktop app with two separate modes: one makes your store images, the other uploads your builds.
+**Your game is done. Shipdeck gets it onto Steam.**
+
+A free, open source productivity tool for game developers. Make every Steam store image from one set of layers, then upload your build with one click. No image templates to juggle and no SteamCMD commands to remember.
 
 ![Artwork Studio](docs/screenshot.png)
 
 ## Download
 
-**[Download Samovar.exe for Windows](https://github.com/Sklpp3r/Samovar/releases/latest/download/Samovar.exe)**
+**[Download Shipdeck.exe for Windows](https://github.com/Sklpp3r/Shipdeck/releases/latest/download/Shipdeck.exe)**
 
-No installer: download it and run it. Other files are on the [Releases](https://github.com/Sklpp3r/Samovar/releases) page.
+No installer: download it and run it. Other files are on the [Releases](https://github.com/Sklpp3r/Shipdeck/releases) page.
 
 The app is not code-signed, so Windows may show a SmartScreen warning the first time. Choose *More info*, then *Run anyway*.
 
@@ -27,7 +29,7 @@ The app is not code-signed, so Windows may show a SmartScreen warning the first 
 
 - Pick a folder, press upload. SteamCMD is downloaded and set up for you.
 - Test a build first without uploading anything.
-- Import your existing `app_<id>.vdf`, or use `samovar-cli.exe` from the command line.
+- Import your existing `app_<id>.vdf`, or use `shipdeck-cli.exe` from the command line.
 
 The app looks for new versions on this repository's Releases page and updates itself with one click.
 

@@ -13,7 +13,7 @@ const HELP: &str = "\
 Upload Steam builds without opening the app.
 
 USAGE
-  samovar <command> [options]        (Windows: samovar-cli <command> [options])
+  shipdeck <command> [options]        (Windows: shipdeck-cli <command> [options])
 
 COMMANDS
   list                  Show saved games and depots

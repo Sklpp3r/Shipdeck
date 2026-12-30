@@ -1,6 +1,6 @@
 //! Drives the interface from the environment and saves pictures of it. Debug builds only.
 //!
-//! SAMOVAR_STEPS="add:/a.png,/b.png; idle; slot:main; snap:/tmp/main.png; quit"
+//! SHIPDECK_STEPS="add:/a.png,/b.png; idle; slot:main; snap:/tmp/main.png; quit"
 
 use slint::{ComponentHandle, Timer, TimerMode};
 use std::cell::RefCell;
@@ -76,8 +76,8 @@ fn keyboard(ui: &AppWindow, command: &str, argument: &str) {
 }
 
 pub fn start(ui: &AppWindow, studio: &Studio) {
-    let steps = std::env::var("SAMOVAR_STEPS").ok();
-    let picture = std::env::var("SAMOVAR_SNAPSHOT").ok();
+    let steps = std::env::var("SHIPDECK_STEPS").ok();
+    let picture = std::env::var("SHIPDECK_SNAPSHOT").ok();
     if steps.is_none() && picture.is_none() {
         return;
     }
@@ -86,7 +86,7 @@ pub fn start(ui: &AppWindow, studio: &Studio) {
     if let Some(path) = picture {
         list.extend([format!("snap:{path}"), "quit".into()]);
     }
-    let pace = std::env::var("SAMOVAR_STEP_MS").ok().and_then(|v| v.parse().ok()).unwrap_or(250);
+    let pace = std::env::var("SHIPDECK_STEP_MS").ok().and_then(|v| v.parse().ok()).unwrap_or(250);
     list.reverse();
     let list = Rc::new(RefCell::new(list));
     let (ui, studio) = (ui.as_weak(), studio.clone());

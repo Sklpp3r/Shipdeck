@@ -7,11 +7,11 @@ use std::path::{Path, PathBuf};
 use crate::{app, net, t};
 
 const ASSET: &str = if cfg!(windows) {
-    "Samovar-windows-x86_64.zip"
+    "Shipdeck-windows-x86_64.zip"
 } else if cfg!(target_os = "macos") {
-    "Samovar-macos-universal.zip"
+    "Shipdeck-macos-universal.zip"
 } else {
-    "Samovar-linux-x86_64.AppImage"
+    "Shipdeck-linux-x86_64.AppImage"
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -98,7 +98,7 @@ fn replace(target: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-/// Also true for copies the browser renamed, such as "Samovar (1).exe".
+/// Also true for copies the browser renamed, such as "Shipdeck (1).exe".
 fn is_app(name: &str) -> bool {
     let name = name.to_lowercase();
     name.starts_with(app::ID) && !name.starts_with(&format!("{}-cli", app::ID)) && name.ends_with(".exe")
@@ -160,8 +160,8 @@ mod tests {
 
     #[test]
     fn knows_its_own_program() {
-        assert!(is_app("Samovar.exe") && is_app("samovar.exe") && is_app("Samovar (1).exe"));
-        assert!(!is_app("samovar-cli.exe") && !is_app("other.exe"));
+        assert!(is_app("Shipdeck.exe") && is_app("shipdeck.exe") && is_app("Shipdeck (1).exe"));
+        assert!(!is_app("shipdeck-cli.exe") && !is_app("other.exe"));
     }
 
     #[test]
