@@ -1,12 +1,12 @@
+
+
+https://github.com/user-attachments/assets/149007a6-72e4-4db9-88f6-719cc9391a1d
+
 <p align="center"><img src="docs/icon.png" width="112" alt="Shipdeck icon"></p>
 <h1 align="center">Shipdeck</h1>
 <p align="center"><b>Your game is done. Shipdeck gets it onto Steam.</b></p>
 <p align="center">Make every Steam store image from one set of layers, then upload your build with one click.<br>Free and open source, for Windows, Linux and macOS.</p>
 <p align="center"><a href="https://github.com/Sklpp3r/Shipdeck/releases/latest/download/Shipdeck.exe"><b>Download for Windows</b></a> &nbsp;·&nbsp; <a href="https://github.com/Sklpp3r/Shipdeck/releases/latest">All downloads</a></p>
-
-[![Watch the one-minute tour](docs/tour.png)](docs/shipdeck-tour.mp4)
-
-<p align="center"><i>Click to watch the one-minute tour.</i></p>
 
 Shipdeck has two separate modes. **Artwork Studio** makes your images, **Build Uploader** sends your builds.
 
