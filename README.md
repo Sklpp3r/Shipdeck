@@ -1,43 +1,65 @@
-<img src="docs/icon.png" width="96" alt="Shipdeck icon">
+<p align="center"><img src="docs/icon.png" width="112" alt="Shipdeck icon"></p>
+<h1 align="center">Shipdeck</h1>
+<p align="center"><b>Your game is done. Shipdeck gets it onto Steam.</b></p>
+<p align="center">Make every Steam store image from one set of layers, then upload your build with one click.<br>Free and open source, for Windows, Linux and macOS.</p>
+<p align="center"><a href="https://github.com/Sklpp3r/Shipdeck/releases/latest/download/Shipdeck.exe"><b>Download for Windows</b></a> &nbsp;·&nbsp; <a href="https://github.com/Sklpp3r/Shipdeck/releases/latest">All downloads</a></p>
 
-# Shipdeck
+[![Watch the one-minute tour](docs/tour.png)](docs/shipdeck-tour.mp4)
 
-**Your game is done. Shipdeck gets it onto Steam.**
+<p align="center"><i>Click to watch the one-minute tour.</i></p>
 
-A free, open source productivity tool for game developers. Make every Steam store image from one set of layers, then upload your build with one click. No image templates to juggle and no SteamCMD commands to remember.
+Shipdeck has two separate modes. **Artwork Studio** makes your images, **Build Uploader** sends your builds.
 
-![Artwork Studio](docs/screenshot.png)
+## Artwork Studio
 
-## Download
+### 1. Images
 
-**[Download Shipdeck.exe for Windows](https://github.com/Sklpp3r/Shipdeck/releases/latest/download/Shipdeck.exe)**
+![All images](docs/screenshot.png)
 
-No installer: download it and run it. Other files are on the [Releases](https://github.com/Sklpp3r/Shipdeck/releases) page.
+Drop in your art and a transparent PNG of your title. Every store and library image is laid out at once.
 
-The app is not code-signed, so Windows may show a SmartScreen warning the first time. Choose *More info*, then *Run anyway*.
+| Where | What it does |
+| --- | --- |
+| **Layers** | Add, rename, reorder, hide or group the parts of your art |
+| **Position** and **Look** | Resize, rotate, fade or flip a layer in every image at once |
+| **All images** | Drag a layer to move it in just one image |
+| **Edit** | Open one image to fine-tune it with handles, snapping and a real-size check |
+| **Steam overlays** | Show the areas Steam covers or crops |
+| **Single game / Bundle** | Switch to images for a bundle of 2 to 6 games |
 
-## What it does
+### 2. Preview
 
-**Artwork Studio** makes every Steam image from one set of layers.
+![Preview on a Steam page](docs/preview.png)
 
-- Drop in your art and a transparent title, and all store, library and bundle images are laid out for you.
-- Drag, resize and rotate layers in any image.
-- See your capsule next to real games in search, tag pages, the home page, wishlist and library.
-- Export exact PNG sizes, one by one or as a ZIP.
+See your capsule next to real games: search, tag page, home page, more like this, wishlist and library. **Squint** blurs the page and **Greyscale** removes colour, so you can tell if yours still stands out. (Other games are blurred in this picture.)
 
-**Build Uploader** sends your builds to Steam through SteamCMD.
+### 3. Download
 
-- Pick a folder, press upload. SteamCMD is downloaded and set up for you.
-- Test a build first without uploading anything.
-- Import your existing `app_<id>.vdf`, or use `shipdeck-cli.exe` from the command line.
+![Download](docs/download.png)
 
-The app looks for new versions on this repository's Releases page and updates itself with one click.
+Save one PNG or all of them as a ZIP, at the exact sizes Steam asks for. Images that need a look are marked.
 
-The interface is in English and Turkish.
+## Build Uploader
 
-## Privacy
+![Build Uploader](docs/uploader.png)
 
-No account and no telemetry. Your images stay on your computer and your Steam password is never saved. The app only talks to Steam, and to GitHub when it checks for updates. You can turn that check off.
+| Where | What it does |
+| --- | --- |
+| **Game** | App ID, a note for the build and an optional beta branch |
+| **Depots** | The build folder of each depot and the files to skip |
+| **Import script** | Reads your existing `app_<id>.vdf` |
+| **Test** | Checks the build without uploading anything |
+| **Upload to Steam** | Sends the build through Valve's SteamCMD |
+| **Settings** | Installs SteamCMD, sets your Steam account and checks for updates |
+
+You need a Steamworks account that may upload builds. For scripts and build servers there is also `shipdeck-cli.exe`.
+
+## Good to know
+
+- **No installer.** Download the file and run it. The app is not code-signed, so Windows may show a SmartScreen warning the first time: choose *More info*, then *Run anyway*.
+- **Updates itself.** Shipdeck looks for new versions on the Releases page. One click installs them.
+- **Private.** No account and no telemetry. Your images stay on your computer and your Steam password is never saved. The app only talks to Steam, and to GitHub when it checks for updates.
+- **Languages.** English and Turkish.
 
 ## Build it yourself
 
